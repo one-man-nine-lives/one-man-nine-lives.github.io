@@ -89,7 +89,7 @@ img.on-dark { display: none; }
 }
 
 /* Why: statement beside the banner */
-.why { background: var(--color-paper-2); padding-block: var(--section-gap-s); }
+.why { background: var(--color-paper-2); padding-block: var(--space-3xl); }
 .why-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-3xl); align-items: center; }
 .why-grid img { width: 100%; border-radius: var(--radius-card); }
 .statement { font-family: var(--font-display); font-size: var(--text-display-s); line-height: 1.15; letter-spacing: var(--tracking-display); max-width: 24ch; text-wrap: balance; }
@@ -98,13 +98,13 @@ img.on-dark { display: none; }
 .facts strong { display: block; font-size: var(--text-title); font-family: var(--font-display); color: var(--color-ink); }
 
 /* Sections */
-.process, .names, .casper, .desktop { padding-block: var(--section-gap) 0; }
-.icons-band { margin-top: var(--section-gap); padding-block: var(--section-gap-s); background: var(--color-paper-2); color: var(--color-ink); }
-.install { padding-block: var(--section-gap); }
-.head { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-2xl); align-items: end; margin-bottom: var(--space-2xl); }
+.process, .names, .casper, .desktop { padding-block: var(--space-3xl) 0; }
+.icons-band { margin-top: var(--space-3xl); padding-block: var(--space-3xl); background: var(--color-paper-2); color: var(--color-ink); }
+.install { padding-block: var(--space-3xl); }
+.head { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-2xl); align-items: end; margin-bottom: var(--space-xl); }
 .names .head { grid-template-columns: minmax(0, 1fr); gap: var(--space-md); }
 .head .lead { color: var(--color-ink-2); }
-.desktop h2 { margin-bottom: var(--space-2xl); }
+.desktop h2 { margin-bottom: var(--space-xl); }
 
 /* Prompt to pixels: a rail of the real drafts */
 .rail { overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: var(--space-md); }
@@ -159,8 +159,9 @@ code { font-family: var(--font-outlier); font-size: var(--text-sm); line-height:
 
 /* Footer: letter close */
 .footer { border-top: var(--rule-hair) solid var(--color-rule); padding-block: var(--space-2xl); color: var(--color-muted); font-size: var(--text-sm); }
-.footer .container { display: grid; gap: var(--space-xs); }
+.footer .container { display: grid; justify-items: center; gap: var(--space-xs); text-align: center; }
 .signoff { font-family: var(--font-display); font-size: var(--text-title); color: var(--color-accent); margin-bottom: var(--space-sm); }
+.footer p { max-width: 75ch; }
 .footer a { color: var(--color-ink-2); }
 .footer a:hover { color: var(--color-accent); }
 
