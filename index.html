@@ -3,128 +3,162 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>One Man Nine Lives · a KDE Plasma 6 suite</title>
-<meta name="description" content="A KDE Plasma 6 suite made by one man and his cat: login screen, lock screen, splash, icons, cursors, colours, window decoration, wallpapers and widgets. Every name has a human side and a cat side.">
+<meta name="color-scheme" content="light dark">
+<title>One Man Nine Lives, a KDE Plasma 6 suite</title>
+<meta name="description" content="One install sets up the same Plasma 6 desktop on every machine: login, lock screen, icons, cursors, colours, wallpapers and widgets. Made by one man and his cat, Casper.">
 <meta property="og:title" content="One Man Nine Lives">
-<meta property="og:description" content="A KDE Plasma 6 suite made by one man and his cat.">
+<meta property="og:description" content="My desktop, on every machine. A KDE Plasma 6 suite by one man and his cat.">
 <meta property="og:image" content="https://one-man-nine-lives.github.io/images/hero.webp">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<header class="hero">
-  <div class="hero-text">
-    <p class="eyebrow">A KDE Plasma 6 suite</p>
-    <h1>One Man <span>Nine Lives</span></h1>
-    <p class="lede">Made by one man and his cat, Casper. Every piece has two sides: one for the human at the desk, one for the cat beside the laptop.</p>
-    <p class="actions">
-      <a class="button primary" href="https://github.com/one-man-nine-lives/one-man-nine-lives/releases/latest">Download the suite</a>
-      <a class="button" href="https://github.com/one-man-nine-lives/one-man-nine-lives">Source on GitHub</a>
-    </p>
+<header class="nav">
+  <div class="container nav-row">
+    <a class="wordmark" href="#top">One Man Nine Lives</a>
+    <nav aria-label="Page">
+      <a href="#install">Install</a>
+      <a href="https://github.com/one-man-nine-lives/one-man-nine-lives">GitHub</a>
+    </nav>
   </div>
-  <img class="hero-art" src="images/hero.webp" width="1024" height="1024"
-       alt="A bearded developer in an amber scarf types on a laptop; beside it on the desk sits a white cat in a red scarf, licking its paw.">
 </header>
 
-<main>
+<main id="top">
 
-<section id="names">
-  <h2>Every name has two sides</h2>
-  <p class="intro">The suite started as a single splash screen and grew into a whole desktop. The rule for naming it never changed: each part means one thing to the man and another to the cat.</p>
-  <ul class="cards">
-    <li><h3>One Man Nine Lives</h3><p class="pair">one man / nine lives</p><p>Global theme, light and dark, that ties it all together.</p></li>
-    <li><h3>Doorstep</h3><p class="pair">coming home / waiting at the door</p><p>Login screen. Casper sits on the doormat and grabs your pointer.</p></li>
-    <li><h3>Catnap</h3><p class="pair">a quick nap at the desk / the 16th nap of the day</p><p>Lock screen. He sleeps, breathes and dreams in rising zzz.</p></li>
-    <li><h3>Morning Stretch</h3><p class="pair">waking up / the first big stretch</p><p>Splash screen while Plasma starts.</p></li>
-    <li><h3>Sunbeam</h3><p class="pair">morning light / the warm spot on the floor</p><p>Wallpapers, day and night.</p></li>
-    <li><h3>Tabby &amp; Tweed</h3><p class="pair">a tweed jacket / a tabby coat</p><p>Colour schemes, checked for readable contrast.</p></li>
-    <li><h3>Thumbs &amp; Paws</h3><p class="pair">thumbs / paws</p><p>Icons. A cat shows up only where a real cat would.</p></li>
-    <li><h3>Laser Pointer</h3><p class="pair">the hand holding it / the cat chasing it</p><p>Cursors with one red dot.</p></li>
-    <li><h3>Window Perch</h3><p class="pair">windows on the screen / the favourite windowsill</p><p>Window decoration with cat-head buttons.</p></li>
-    <li><h3>Night Shift</h3><p class="pair">late-night work / a nocturnal hunter</p><p>Plasma style and Konsole colours.</p></li>
-    <li><h3>Whiskers</h3><p class="pair">the beard you forgot to trim / senses trouble first</p><p>System watch that turns logs into plain words.</p></li>
-    <li><h3>Name Tag</h3><p class="pair">a name badge / a collar tag</p><p>Active window title in the panel.</p></li>
-    <li><h3>Lap Time</h3><p class="pair">your lap time / the cat claiming your lap</p><p>Break reminder that knows when you're idle.</p></li>
-  </ul>
-</section>
-
-<section id="casper">
-  <h2>Meet Casper</h2>
-  <p class="intro">A white cat with pale yellow-green eyes. He is drawn one way everywhere: the same head greets you at the login screen, sleeps on the lock screen and loafs on top of your folders. These reference poses were made first, then every part of him was redrawn as clean vector art in code.</p>
-  <div class="refs">
-    <figure><img src="images/ref-sit.webp" alt="Casper sitting upright" loading="lazy"><figcaption>sit</figcaption></figure>
-    <figure><img src="images/ref-bat.webp" alt="Casper batting with one raised paw" loading="lazy"><figcaption>bat</figcaption></figure>
-    <figure><img src="images/ref-reach-high.webp" alt="Casper reaching up" loading="lazy"><figcaption>reach</figcaption></figure>
-    <figure><img src="images/ref-loaf.webp" alt="Casper as a loaf, paws tucked in" loading="lazy"><figcaption>loaf</figcaption></figure>
-    <figure><img src="images/ref-eyes-closed.webp" alt="Casper sitting with eyes closed" loading="lazy"><figcaption>content</figcaption></figure>
-    <figure><img src="images/ref-asleep.webp" alt="Casper curled up asleep" loading="lazy"><figcaption>asleep</figcaption></figure>
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="hero-text">
+      <h1>My desktop, on every machine</h1>
+      <p class="lead">One install sets up all of Plasma 6, by one man and Casper.</p>
+      <p class="actions">
+        <a class="button" href="https://github.com/one-man-nine-lives/one-man-nine-lives/releases/latest">Download the suite</a>
+        <a class="link" href="https://github.com/one-man-nine-lives/one-man-nine-lives">Source on GitHub</a>
+      </p>
+    </div>
+    <figure class="hero-art">
+      <img src="images/hero.webp" width="1024" height="1024"
+           alt="A bearded developer in an amber scarf types on a laptop; beside it on the desk a white cat in a red scarf licks its paw.">
+    </figure>
   </div>
 </section>
 
-<section id="process">
-  <h2>From prompt to pixels</h2>
-  <p class="intro">Everything was made on one laptop. Ideas start as images generated locally in ComfyUI, get fixed by hand, and end up as code: Python generators draw the icons, cursors and Casper's parts from a single palette, so light and dark, every size and every component stay consistent.</p>
-
-  <div class="step">
-    <figure class="from"><img src="images/sunbeam-raw.webp" alt="First generated room: desk, plant, cat asleep on the window seat" loading="lazy"><figcaption>first draft</figcaption></figure>
-    <figure class="to"><img src="images/sunbeam-day.webp" alt="Sunbeam day wallpaper" loading="lazy"><figcaption>Sunbeam, day</figcaption></figure>
-    <div class="note"><h3>Sunbeam</h3><p>The room was generated, the desk was repainted, the image upscaled, and a night version made from the same scene: same desk, moon instead of sun.</p>
-      <img src="images/sunbeam-night.webp" alt="Sunbeam night wallpaper" loading="lazy"></div>
-  </div>
-
-  <div class="step">
-    <figure class="from"><img src="images/door-raw.webp" alt="Generated front door at night with a wall lamp" loading="lazy"><figcaption>the door</figcaption></figure>
-    <figure class="to"><img src="images/doorstep.webp" alt="Doorstep login screen: Casper on the doormat holding the mouse pointer" loading="lazy"><figcaption>Doorstep</figcaption></figure>
-    <div class="note"><h3>Doorstep</h3><p>The door became the login screen. Casper is built from vector parts, so he can follow the pointer with his eyes, reach for it and hold it in his paw.</p></div>
-  </div>
-
-  <div class="step">
-    <figure class="from"><img src="images/scene-raw.webp" alt="First concept of the developer and cat at the desk" loading="lazy"><figcaption>concept</figcaption></figure>
-    <figure class="to"><img src="images/hero.webp" alt="Final banner scene" loading="lazy"><figcaption>banner</figcaption></figure>
-    <div class="note"><h3>The banner</h3><p>The concept had the right mood but the wrong details: the man stared at the viewer and the cat had three front legs. Masked inpainting and pixel edits fixed both without touching the rest.</p></div>
+<section class="why" id="why">
+  <div class="container">
+    <p class="statement">I switch laptops more often than Casper switches sleeping spots. Every new machine meant an evening of setting things up again, so I packed the whole desktop into one install.</p>
+    <ul class="facts">
+      <li><strong>Plasma 6 only</strong>Built on its public APIs</li>
+      <li><strong>Light and dark</strong>Follows your system setting</li>
+      <li><strong>Nothing phones home</strong>No root for most parts</li>
+    </ul>
   </div>
 </section>
 
-<section id="desktop">
-  <h2>On the desktop</h2>
-  <div class="gallery">
-    <figure class="wide"><img src="images/theme-light.webp" alt="Global theme, light" loading="lazy"><figcaption>One Man Nine Lives Light</figcaption></figure>
-    <figure class="wide"><img src="images/theme-dark.webp" alt="Global theme, dark" loading="lazy"><figcaption>One Man Nine Lives Dark</figcaption></figure>
-    <figure><img src="images/morning-stretch.webp" alt="Morning Stretch splash animation" loading="lazy"><figcaption>Morning Stretch</figcaption></figure>
-    <figure><img src="images/catnap.webp" alt="Catnap: Casper asleep and breathing on the lock screen" loading="lazy"><figcaption>Catnap</figcaption></figure>
-    <figure class="wide"><img src="images/icons.webp" alt="Thumbs and Paws icons in light and dark" loading="lazy"><figcaption>Thumbs &amp; Paws</figcaption></figure>
-    <figure class="wide"><img src="images/cursors.webp" alt="Laser Pointer cursors" loading="lazy"><figcaption>Laser Pointer</figcaption></figure>
-    <figure><img src="images/colors.webp" alt="Tabby and Tweed colour schemes, light and dark" loading="lazy"><figcaption>Tabby &amp; Tweed</figcaption></figure>
-    <figure><img class="pixel" src="images/window-perch.webp" alt="Window Perch buttons: yellow, green and red cat heads" loading="lazy"><figcaption>Window Perch</figcaption></figure>
+<section class="names" id="names">
+  <div class="container">
+    <div class="head">
+      <h2>Every name has two sides</h2>
+      <p class="lead">One meaning for the man at the desk, one for the cat beside it.</p>
+    </div>
+    <table>
+      <thead><tr><th scope="col">Part</th><th scope="col">For the man</th><th scope="col">For the cat</th><th scope="col">What it is</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">One Man Nine Lives</th><td>one man</td><td>nine lives</td><td>Global theme</td></tr>
+        <tr><th scope="row">Doorstep</th><td>coming home</td><td>waiting at the door</td><td>Login screen</td></tr>
+        <tr><th scope="row">Catnap</th><td>a nap at the desk</td><td>the 16th nap today</td><td>Lock screen</td></tr>
+        <tr><th scope="row">Morning Stretch</th><td>waking up</td><td>the first big stretch</td><td>Splash screen</td></tr>
+        <tr><th scope="row">Sunbeam</th><td>morning light</td><td>the warm spot</td><td>Wallpapers</td></tr>
+        <tr><th scope="row">Tabby &amp; Tweed</th><td>a tweed jacket</td><td>a tabby coat</td><td>Colours</td></tr>
+        <tr><th scope="row">Thumbs &amp; Paws</th><td>thumbs</td><td>paws</td><td>Icons</td></tr>
+        <tr><th scope="row">Laser Pointer</th><td>the hand holding it</td><td>the cat chasing it</td><td>Cursors</td></tr>
+        <tr><th scope="row">Window Perch</th><td>windows</td><td>the windowsill</td><td>Window buttons</td></tr>
+        <tr><th scope="row">Night Shift</th><td>late-night work</td><td>a nocturnal hunter</td><td>Plasma style, Konsole</td></tr>
+        <tr><th scope="row">Whiskers</th><td>the untrimmed beard</td><td>senses trouble first</td><td>System watch</td></tr>
+        <tr><th scope="row">Name Tag</th><td>a name badge</td><td>a collar tag</td><td>Window title</td></tr>
+        <tr><th scope="row">Lap Time</th><td>your lap time</td><td>the cat on your lap</td><td>Break reminder</td></tr>
+      </tbody>
+    </table>
   </div>
 </section>
 
-<section id="rules">
-  <h2>House rules</h2>
-  <ul class="rules">
-    <li><strong>Plasma 6 only</strong>, public APIs, no private modules.</li>
-    <li><strong>Follows your theme:</strong> every part works in light and dark.</li>
-    <li><strong>One palette</strong> for every colour in the suite.</li>
-    <li><strong>Original work:</strong> all art and code made for this suite.</li>
-    <li><strong>Your home folder only:</strong> no root needed, except the login screen and the window decoration.</li>
-    <li><strong>Nothing phones home.</strong> The only network call is Whiskers' optional check for new releases.</li>
-  </ul>
+<section class="casper" id="casper">
+  <div class="container casper-grid">
+    <div class="casper-text">
+      <h2>Thank you, Casper</h2>
+      <p class="lead">Chief tester of warm laptops, keyboard walker and night-shift company.</p>
+      <p>Every pose on this page started with him. For the purr-fect support and the warmest lap in the house: this suite is yours as much as mine.</p>
+    </div>
+    <ul class="refs" aria-label="Casper's reference poses">
+      <li><img src="images/ref-sit.webp" width="480" height="270" alt="Casper sitting upright"></li>
+      <li><img src="images/ref-bat.webp" width="480" height="270" alt="Casper batting with one raised paw"></li>
+      <li><img src="images/ref-reach-high.webp" width="480" height="270" alt="Casper reaching up"></li>
+      <li><img src="images/ref-loaf.webp" width="480" height="270" alt="Casper as a loaf, paws tucked in"></li>
+      <li><img src="images/ref-eyes-closed.webp" width="480" height="270" alt="Casper with eyes closed, content"></li>
+      <li><img src="images/ref-asleep.webp" width="480" height="270" alt="Casper curled up asleep"></li>
+    </ul>
+  </div>
 </section>
 
-<section id="install">
-  <h2>Install</h2>
-  <p>Everything at once, for your user only:</p>
+<section class="process" id="process">
+  <div class="container">
+    <div class="head">
+      <h2>From prompt to pixels</h2>
+      <p class="lead">Drafted in ComfyUI on this laptop, fixed by hand, then drawn in code.</p>
+    </div>
+    <figure class="show-main">
+      <img src="images/sunbeam-day.webp" width="1400" height="788" alt="Sunbeam day wallpaper: a warm room, desk by the window, Casper asleep on the window seat">
+      <figcaption>Sunbeam, the finished day wallpaper</figcaption>
+    </figure>
+    <div class="show-pair">
+      <figure>
+        <img src="images/sunbeam-raw.webp" width="900" height="506" alt="The first generated draft of the room">
+        <figcaption>The first draft, before the desk was repainted</figcaption>
+      </figure>
+      <figure>
+        <img src="images/sunbeam-night.webp" width="1400" height="788" alt="Sunbeam night wallpaper, the same room under the moon">
+        <figcaption>The same room at night</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="desktop" id="desktop">
+  <div class="container">
+    <h2>On the desktop</h2>
+    <div class="bento">
+      <figure class="t-lead"><img src="images/theme-dark.webp" width="1400" height="788" alt="One Man Nine Lives Dark: Dolphin with Thumbs and Paws folders"><figcaption>One Man Nine Lives Dark</figcaption></figure>
+      <figure class="t-side"><img src="images/doorstep.webp" width="1400" height="875" alt="Doorstep login: Casper on the doormat holding the mouse pointer"><figcaption>Doorstep: he grabs your pointer</figcaption></figure>
+      <figure class="t-a"><img src="images/catnap.webp" width="640" height="400" alt="Catnap lock screen: Casper asleep and breathing"><figcaption>Catnap</figcaption></figure>
+      <figure class="t-b"><img src="images/morning-stretch.webp" width="960" height="450" alt="Morning Stretch splash animation"><figcaption>Morning Stretch</figcaption></figure>
+      <figure class="t-c"><img src="images/theme-light.webp" width="1400" height="788" alt="One Man Nine Lives Light"><figcaption>Light, too</figcaption></figure>
+      <figure class="t-d perch"><img src="images/window-perch.webp" width="342" height="99" alt="Window Perch buttons: yellow, green and red cat heads"><figcaption>Window Perch</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="install" id="install">
+  <div class="container install-grid">
+    <div>
+      <h2>Set up a new machine</h2>
+      <p class="lead">Three lines, your user only. Undo with <code>./uninstall.sh</code>.</p>
+      <p class="actions">
+        <a class="button" href="https://github.com/one-man-nine-lives/one-man-nine-lives/releases/latest">Latest release</a>
+        <a class="link" href="https://store.kde.org/">Single parts on the KDE Store</a>
+      </p>
+    </div>
 <pre><code>curl -LO https://github.com/one-man-nine-lives/one-man-nine-lives/releases/latest/download/one-man-nine-lives.tar.gz
 tar xf one-man-nine-lives.tar.gz &amp;&amp; cd one-man-nine-lives-*/
 ./install.sh --apply dark --auto</code></pre>
-  <p>Or pick single parts from the <a href="https://store.kde.org/">KDE Store</a> in System Settings → <em>Get New…</em>. Undo everything with <code>./uninstall.sh</code>.</p>
+  </div>
 </section>
 
 </main>
 
-<footer>
-  <p>© 2026 techonerd · Code: GPL-3.0-or-later · Artwork: CC BY-SA 4.0 · Reusing something? Credit “One Man Nine Lives by techonerd” with a link.</p>
-  <p class="signoff">Made with love and purr.</p>
+<footer class="footer">
+  <div class="container">
+    <p class="signoff">Made with love and purr.</p>
+    <p>© 2026 techonerd. Code under GPL-3.0-or-later, artwork under CC BY-SA 4.0.</p>
+    <p>Reusing something? Credit “One Man Nine Lives by techonerd” with a link to <a href="https://github.com/one-man-nine-lives/one-man-nine-lives">the repository</a>.</p>
+  </div>
 </footer>
 
 </body>
