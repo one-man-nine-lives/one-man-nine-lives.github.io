@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+  <!-- Casper's head: the Window Perch head shape in his own colours -->
+  <path d="M2.6 1.6 6.4 4.8Q9 4.2 11.6 4.8L15.4 1.6Q16.4 5.2 16.3 7.6C17.6 9.8 17.4 18.2 9 18.2 0.6 18.2 0.4 9.8 1.7 7.6Q1.6 5.2 2.6 1.6Z" transform="translate(1 0)" fill="#F5F5F5" stroke="#1C1C1C" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M4.2 3.6 6.4 5.4 4.6 6.4Z M15.8 3.6 13.6 5.4 15.4 6.4Z" fill="#F0807A"/>
+  <ellipse cx="7" cy="11" rx="1.5" ry="1.7" fill="#C9B860" stroke="#1C1C1C" stroke-width=".5"/>
+  <ellipse cx="13" cy="11" rx="1.5" ry="1.7" fill="#C9B860" stroke="#1C1C1C" stroke-width=".5"/>
+  <ellipse cx="7" cy="11" rx=".5" ry="1.1" fill="#1C1C1C"/>
+  <ellipse cx="13" cy="11" rx=".5" ry="1.1" fill="#1C1C1C"/>
+  <path d="M9.2 13.4h1.6L10 14.3Z" fill="#F0807A"/>
+</svg>

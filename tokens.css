@@ -20,12 +20,20 @@
   --radius-card: 14px; --radius-pill: 999px; --rule-hair: 1px; --shadow-card: 0 1px 2px var(--color-shadow);
   --tracking-display: -0.02em;
 }
+/* Dark: the system setting, unless the visitor picked light; or the visitor picked dark. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --color-paper: #141414; --color-paper-2: #1C1C1C; --color-paper-3: #242424;
     --color-ink: #E6E6E6; --color-ink-2: #C8C8C8; --color-muted: #A0A0A0;
     --color-rule: #303030;
     --color-accent: #E8A256; --color-accent-ink: #141414; --color-focus: #F0B16B;
     --color-shadow: oklch(0% 0 0 / 0.30);
   }
+}
+:root[data-theme="dark"] {
+  --color-paper: #141414; --color-paper-2: #1C1C1C; --color-paper-3: #242424;
+  --color-ink: #E6E6E6; --color-ink-2: #C8C8C8; --color-muted: #A0A0A0;
+  --color-rule: #303030;
+  --color-accent: #E8A256; --color-accent-ink: #141414; --color-focus: #F0B16B;
+  --color-shadow: oklch(0% 0 0 / 0.30);
 }

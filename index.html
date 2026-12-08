@@ -9,6 +9,10 @@
 <meta property="og:title" content="One Man Nine Lives">
 <meta property="og:description" content="My desktop, on every machine. A KDE Plasma 6 suite by one man and his cat.">
 <meta property="og:image" content="https://one-man-nine-lives.github.io/images/hero.webp">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script>try { const t = localStorage.getItem("omnl-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -19,6 +23,7 @@
     <nav aria-label="Page">
       <a href="#install">Install</a>
       <a href="https://github.com/one-man-nine-lives/one-man-nine-lives">GitHub</a>
+      <button type="button" class="theme-toggle" hidden>Dark theme</button>
     </nav>
   </div>
 </header>
@@ -105,8 +110,9 @@
       <p class="lead">Drafted in ComfyUI on this laptop, fixed by hand, then drawn in code.</p>
     </div>
     <figure class="show-main">
-      <img src="images/sunbeam-day.webp" width="1400" height="788" alt="Sunbeam day wallpaper: a warm room, desk by the window, Casper asleep on the window seat">
-      <figcaption>Sunbeam, the finished day wallpaper</figcaption>
+      <img class="on-light" src="images/sunbeam-day.webp" width="1400" height="788" alt="Sunbeam day wallpaper: a warm room, desk by the window, Casper asleep on the window seat">
+      <img class="on-dark" src="images/sunbeam-night.webp" width="1400" height="788" alt="Sunbeam night wallpaper: the same room under the moon">
+      <figcaption><span class="on-light">Sunbeam by day, the light wallpaper</span><span class="on-dark">Sunbeam by night, the dark wallpaper</span></figcaption>
     </figure>
     <div class="show-pair">
       <figure>
@@ -114,8 +120,9 @@
         <figcaption>The first draft, before the desk was repainted</figcaption>
       </figure>
       <figure>
-        <img src="images/sunbeam-night.webp" width="1400" height="788" alt="Sunbeam night wallpaper, the same room under the moon">
-        <figcaption>The same room at night</figcaption>
+        <img class="on-light" src="images/sunbeam-night.webp" width="1400" height="788" alt="Sunbeam night wallpaper, the same room under the moon">
+        <img class="on-dark" src="images/sunbeam-day.webp" width="1400" height="788" alt="Sunbeam day wallpaper, the same room in the sun">
+        <figcaption><span class="on-light">The same room at night</span><span class="on-dark">The same room by day</span></figcaption>
       </figure>
     </div>
   </div>
@@ -125,12 +132,38 @@
   <div class="container">
     <h2>On the desktop</h2>
     <div class="bento">
-      <figure class="t-lead"><img src="images/theme-dark.webp" width="1400" height="788" alt="One Man Nine Lives Dark: Dolphin with Thumbs and Paws folders"><figcaption>One Man Nine Lives Dark</figcaption></figure>
-      <figure class="t-side"><img src="images/doorstep.webp" width="1400" height="875" alt="Doorstep login: Casper on the doormat holding the mouse pointer"><figcaption>Doorstep: he grabs your pointer</figcaption></figure>
-      <figure class="t-a"><img src="images/catnap.webp" width="640" height="400" alt="Catnap lock screen: Casper asleep and breathing"><figcaption>Catnap</figcaption></figure>
-      <figure class="t-b"><img src="images/morning-stretch.webp" width="960" height="450" alt="Morning Stretch splash animation"><figcaption>Morning Stretch</figcaption></figure>
-      <figure class="t-c"><img src="images/theme-light.webp" width="1400" height="788" alt="One Man Nine Lives Light"><figcaption>Light, too</figcaption></figure>
-      <figure class="t-d perch"><img src="images/window-perch.webp" width="342" height="99" alt="Window Perch buttons: yellow, green and red cat heads"><figcaption>Window Perch</figcaption></figure>
+      <figure class="t-lead">
+        <img class="on-light" src="images/theme-light.webp" width="1400" height="788" alt="One Man Nine Lives Light: Dolphin with Thumbs and Paws folders on the Sunbeam day wallpaper">
+        <img class="on-dark" src="images/theme-dark.webp" width="1400" height="788" alt="One Man Nine Lives Dark: Dolphin with Thumbs and Paws folders on the Sunbeam night wallpaper">
+        <figcaption>One Man Nine Lives <span class="on-light">Light</span><span class="on-dark">Dark</span></figcaption>
+      </figure>
+      <figure class="t-side">
+        <img class="on-light" src="images/doorstep-light.webp" width="1400" height="875" alt="Doorstep login by day: Casper on the doormat, eyes following the pointer">
+        <img class="on-dark" src="images/doorstep-dark.webp" width="1400" height="875" alt="Doorstep login at night: Casper on the doormat, eyes following the pointer">
+        <figcaption>Doorstep: his eyes follow your pointer</figcaption>
+      </figure>
+      <figure class="t-a"><img src="images/catnap.webp" width="640" height="400" alt="Catnap lock screen: Casper asleep and breathing"><figcaption>Catnap, always at night</figcaption></figure>
+      <figure class="t-b"><img src="images/morning-stretch.webp" width="960" height="450" alt="Morning Stretch splash animation"><figcaption>Morning Stretch, always dark</figcaption></figure>
+      <figure class="t-c">
+        <img class="on-light" src="images/colors-light.webp" width="420" height="300" alt="Tabby &amp; Tweed Light colours: selection, text, links and buttons">
+        <img class="on-dark" src="images/colors-dark.webp" width="420" height="300" alt="Tabby &amp; Tweed Dark colours: selection, text, links and buttons">
+        <figcaption>Tabby &amp; Tweed <span class="on-light">Light</span><span class="on-dark">Dark</span></figcaption>
+      </figure>
+      <figure class="t-wide">
+        <img class="on-light" src="images/icons-light.webp" width="1840" height="454" alt="Thumbs &amp; Paws icons, light: folders, bins, devices and file types">
+        <img class="on-dark" src="images/icons-dark.webp" width="1840" height="454" alt="Thumbs &amp; Paws icons, dark: folders, bins, devices and file types">
+        <figcaption>Thumbs &amp; Paws icons</figcaption>
+      </figure>
+      <figure class="t-perch">
+        <img class="on-light" src="images/perch-light-rest.webp" width="720" height="120" alt="Window Perch title bar, light: yellow, green and red cat-head buttons">
+        <img class="on-dark" src="images/perch-dark-rest.webp" width="720" height="120" alt="Window Perch title bar, dark: yellow, green and red cat-head buttons">
+        <figcaption>Window Perch at rest: just the colours</figcaption>
+      </figure>
+      <figure class="t-perch">
+        <img class="on-light" src="images/perch-light-hover.webp" width="720" height="120" alt="Window Perch on hover, light: the heads brighten and show their eyes, dashes, circles and crosses">
+        <img class="on-dark" src="images/perch-dark-hover.webp" width="720" height="120" alt="Window Perch on hover, dark: the heads brighten and show their eyes, dashes, circles and crosses">
+        <figcaption>On hover: minimise, maximise, close</figcaption>
+      </figure>
     </div>
   </div>
 </section>
@@ -161,5 +194,20 @@ tar xf one-man-nine-lives.tar.gz &amp;&amp; cd one-man-nine-lives-*/
   </div>
 </footer>
 
+<script>
+(() => {
+  const root = document.documentElement, button = document.querySelector(".theme-toggle");
+  const system = matchMedia("(prefers-color-scheme: dark)");
+  const current = () => root.dataset.theme || (system.matches ? "dark" : "light");
+  const show = () => { const dark = current() === "dark"; button.textContent = dark ? "Light theme" : "Dark theme"; };
+  button.hidden = false; show();
+  button.addEventListener("click", () => {
+    root.dataset.theme = current() === "dark" ? "light" : "dark";
+    try { localStorage.setItem("omnl-theme", root.dataset.theme); } catch (e) {}
+    show();
+  });
+  system.addEventListener("change", show);
+})();
+</script>
 </body>
 </html>
