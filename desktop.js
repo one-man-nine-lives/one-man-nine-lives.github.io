@@ -31,11 +31,17 @@ function settle(w) {                    // first position: its own spot, nudged 
   const close = other && Math.abs(other.pos.x - x) < 60 && Math.abs(other.pos.y - y) < 40;
   place(w, close ? x - 60 : x, y);
 }
+// Name Tag, the suite's window title widget: the front window's icon and name in the panel
+function nameTag(w) {
+  const t = $(".tag"); if (!w) return t.replaceChildren();
+  const ic = el("span", { className: "ic" }); ic.style.cssText = $(".ic", dockBtn(w.id)).style.cssText; ic.style.transform = "";
+  t.replaceChildren(ic, w.dataset.title);
+}
 function front(id, focus = true) {
   order = [...order.filter((o) => o !== id), id];
   wins.forEach((w) => w.classList.toggle("front", w.id === id));
   const w = wins.get(id); w.style.zIndex = ++z;
-  $(".tag").textContent = w.dataset.title;
+  nameTag(w);
   if (focus) $(".win-body", w).focus({ preventScroll: true });
 }
 const motion = (w, frames, ms) => (still.matches || phone.matches ? Promise.resolve() : w.animate(frames, { duration: ms, easing: "cubic-bezier(0.16, 1, 0.3, 1)" }).finished.catch(() => {}));
@@ -59,7 +65,6 @@ function openWin(id, { focus = true } = {}) {
     w.dispatchEvent(new Event("shown"));
   }
   front(id, focus);
-  history.replaceState(null, "", `#${id}`);
 }
 function shut(id, { min = false, quiet = false } = {}) {
   const w = wins.get(id); if (!order.includes(id)) return;
@@ -73,8 +78,8 @@ function shut(id, { min = false, quiet = false } = {}) {
     w.classList.remove("open"); if (!min) { w.classList.remove("max"); w.pos = null; }
   });
   if (quiet) return;
-  if (order.length) { front(order.at(-1), hadFocus); history.replaceState(null, "", `#${order.at(-1)}`); }
-  else { $(".tag").textContent = ""; history.replaceState(null, "", location.pathname); if (hadFocus) dockBtn(id).focus(); }
+  if (order.length) front(order.at(-1), hadFocus);
+  else { nameTag(); if (hadFocus) dockBtn(id).focus(); }
 }
 function toggleMax(w) {
   if (phone.matches) return;
@@ -116,10 +121,9 @@ addEventListener("resize", () => order.forEach((id) => { const w = wins.get(id);
 /* ---------- Door and desk ---------- */
 function goDesk() { root.classList.add("in-desk"); }
 function goDoor() {
+  tour.end(false);
   order.slice().forEach((id) => shut(id, { quiet: true }));
-  $(".tag").textContent = "";
-  root.classList.remove("in-desk");
-  history.replaceState(null, "", location.pathname); $("#enter").focus({ preventScroll: true });
+  nameTag(); root.classList.remove("in-desk"); $("#enter").focus({ preventScroll: true });
 }
 function route(id) {
   if (id === "top") goDoor();
@@ -127,8 +131,8 @@ function route(id) {
 }
 $("#enter").addEventListener("click", (e) => {
   e.preventDefault(); goDesk();
-  // A phone shows its home screen first; a desk greets you with one window
-  if (!phone.matches) setTimeout(() => openWin("why"), still.matches ? 0 : 420); else dockBtn("why").focus({ preventScroll: true });
+  // The desk comes first, bare; the tour starts once the visitor has had a look at it
+  dockBtn("why").focus({ preventScroll: true }); tour.soon();
 });
 document.addEventListener("click", (e) => {
   const a = e.target.closest('a[href^="#"]');
@@ -136,9 +140,12 @@ document.addEventListener("click", (e) => {
   const o = e.target.closest("[data-open]");
   if (o) { const id = o.dataset.open; if (order.at(-1) === id) shut(id, { min: true }); else openWin(id); }
 });
-addEventListener("hashchange", () => route(location.hash.slice(1)));
+// One page, one address: a link such as /#install still opens its window, then the # goes away
+const tidy = () => { if (location.href.includes("#")) history.replaceState(null, "", location.pathname + location.search); };
+addEventListener("hashchange", () => { const id = location.hash.slice(1); if (id) { route(id); tidy(); } });
 addEventListener("keydown", (e) => {
   if (e.key !== "Escape" || !$(".catnap").hidden) return;
+  if (tour.on()) return tour.end();
   if (!$(".lap-cat").hidden) lap.leave(); else if (order.length) shut(order.at(-1));
 });
 
@@ -408,6 +415,18 @@ const lap = (() => {
     if (still.matches) return end();
     phase = "out"; off = 0;
   }
+  // The ring in the dock is the timer: it fills while you look round, then Casper comes. Three minutes here, twenty on the desktop
+  const EVERY = 180, ic = $("#lap .ic"), ring = document.createElementNS(NS, "svg"), arc = document.createElementNS(NS, "circle");
+  for (const [k, v] of Object.entries({ cx: 32, cy: 32, r: 25.5, pathLength: 100, "stroke-dasharray": "100 200" })) arc.setAttribute(k, v);
+  ring.setAttribute("viewBox", "0 0 64 64"); ring.append(arc); ic.append(ring);
+  let spent = 0;
+  const show = () => { const left = EVERY - spent; arc.style.strokeDashoffset = 100 - 100 * spent / EVERY; $("#lap").title = `Next break in ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`; };
+  const tick = () => {
+    if (phase) { spent = 0; return show(); }
+    if (document.hidden || !root.classList.contains("in-desk") || root.classList.contains("touring") || !$(".catnap").hidden) return;
+    spent = Math.min(EVERY, spent + 1); show(); if (spent === EVERY) come();
+  };
+  show(); setInterval(tick, 1000);
   btn.addEventListener("click", leave); $("#lap").addEventListener("click", come);
   return { come, leave };
 })();
@@ -426,7 +445,6 @@ const catnap = (() => {
 /* ---------- Inside the windows ---------- */
 // Lens: hold the pointer over a picture to look closer
 for (const im of $$("#desktop figure img, .drafts img")) {
-  if (im.closest('[data-tab="perch"], [data-tab="live"], [data-tab="stretch"]')) continue;
   let box = im.parentElement.matches(".lens") ? im.parentElement : $(".lens", im.parentElement);
   if (!box) {
     box = el("div", { className: "lens" }); im.before(box);
@@ -439,6 +457,14 @@ for (const im of $$("#desktop figure img, .drafts img")) {
   }
   box.insertBefore(im, $(".glass", box));
 }
+// Morning Stretch plays; everything else in the gallery is a still
+if (!still.matches) { const m = $(".gallery [data-motion]"); m.src = m.dataset.motion; }
+// Logos play while the pointer or the keyboard is on their row
+for (const row of $$("#names tbody tr")) {
+  const im = $(".logo", row), rest = im.getAttribute("src"), set = (on) => { if (!still.matches) im.src = on ? im.dataset.motion : rest; };
+  row.addEventListener("pointerenter", () => set(true)); row.addEventListener("pointerleave", () => set(row.matches(":focus-within")));
+  row.addEventListener("focusin", () => set(true)); row.addEventListener("focusout", () => set(row.matches(":hover")));
+}
 // Gallery
 const showTab = (() => {
   const figs = $$("#desktop figure"), tabs = el("div", { className: "tabs" });
@@ -449,16 +475,16 @@ const showTab = (() => {
 })();
 // Drafts
 {
-  const list = $(".drafts"), li = $$("li", list), r = el("input", { type: "range", className: "scrub", min: 1, max: li.length, step: 1, value: li.length });
-  r.setAttribute("aria-label", "Draft");
-  const show = () => { li.forEach((n, i) => n.classList.toggle("on", i === r.value - 1)); r.setAttribute("aria-valuetext", `Draft ${r.value}: ${$("figcaption", li[r.value - 1]).textContent}`); };
-  r.addEventListener("input", show); list.after(r); show();
-  // The first time, run through the drafts once; any touch of the slider takes over
+  const list = $(".drafts"), li = $$("li", list), dots = el("div", { className: "dots" }); let t = 0;
+  dots.setAttribute("role", "group"); dots.setAttribute("aria-label", "Drafts");
+  const show = (k) => { li.forEach((n, i) => n.classList.toggle("on", i === k)); [...dots.children].forEach((b, i) => b.setAttribute("aria-current", i === k)); };
+  li.forEach((n, i) => { const b = el("button", { type: "button", title: `Draft ${i + 1}`, onclick: () => { clearInterval(t); show(i); } }); b.setAttribute("aria-label", `Draft ${i + 1}: ${$("figcaption", n).textContent}`); dots.append(b); });
+  list.after(dots); show(li.length - 1);
+  // The first time, run through the drafts once; picking a dot takes over
   wins.get("process").addEventListener("shown", () => {
     if (still.matches) return;
-    r.value = 1; show();
-    const t = setInterval(() => { r.value = +r.value + 1; show(); if (+r.value === li.length) clearInterval(t); }, 1100);
-    for (const ev of ["pointerdown", "keydown"]) r.addEventListener(ev, () => clearInterval(t), { once: true });
+    let k = 0; show(0);
+    t = setInterval(() => { show(++k); if (k === li.length - 1) clearInterval(t); }, 1300);
   }, { once: true });
 }
 // Parts: a name with something to show becomes a button
@@ -466,7 +492,7 @@ for (const s of $$("[data-see]")) {
   const b = el("button", { type: "button", className: "see", textContent: s.textContent, title: "See it" }); b.dataset.see = s.dataset.see; s.replaceWith(b);
   b.addEventListener("click", () => {
     const [to, tab] = b.dataset.see.split(":");
-    if (to === "door") goDoor(); else if (to === "catnap") catnap(); else if (to === "lap") lap.come(); else { if (tab) showTab(tab); openWin(to); }
+    if (to === "door") goDoor(); else if (to === "catnap") catnap(); else if (to === "lap") lap.come(); else if (to === "tag") { const t = $(".tag"); if (t.offsetParent) t.animate([{}, { background: "var(--color-accent)", color: "var(--color-accent-ink)", transform: "scale(1.25)" }, {}], { duration: 1100, easing: "ease-in-out" }); else say("Name Tag shows the front window's icon and name in the panel."); } else { if (tab) showTab(tab); openWin(to); }
   });
 }
 // Install: the commands type themselves once, and copy in one click
@@ -489,4 +515,86 @@ for (const s of $$("[data-see]")) {
   $(".term").append(copy);
 }
 
+/* ---------- The tour: a cloudy paw taps the next icon, and waits. Only the visitor opens things ---------- */
+const tour = (() => {
+  const STOPS = [
+    ["why", "Why I made it", "One install, so a new laptop feels like home the same evening."],
+    ["desktop", "On the desktop", "Pick a name on the left, and hold the pointer over a picture to look closer."],
+    ["names", "Two sides to every name", "One for the man, one for the cat. The icons on the right take you to the store and the source."],
+    ["process", "How Sunbeam was made", "Six drafts. Press a dot to go back to any of them."],
+    ["icons", "70 drawn icons", "Casper shows up only where a real cat would."],
+    ["casper", "Thank you, Casper", "The poses behind every cat on this page."],
+    ["install", "Take it home", "Three lines to copy. One command takes it all away again."],
+    ["lap", "Lap Time", "He sits on your work until you take a break. Click him and he leaves."],
+  ];
+  const wide = matchMedia("(min-width: 63.01rem)"), KEY = "omnl-tour", NS = "http://www.w3.org/2000/svg";
+  const seen = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
+  const svg = (cls, box, inner) => { const n = document.createElementNS(NS, "svg"); n.setAttribute("class", cls); n.setAttribute("viewBox", box); n.setAttribute("aria-hidden", "true"); n.innerHTML = inner; return n; };
+  const PRINT = '<path d="M0 -2.3C1.8 -2.3 2.6 -.8 3.8 .5C5.2 2 4.9 4.6 2.9 4.7C1.8 4.75 1.1 4 0 4C-1.1 4 -1.8 4.75 -2.9 4.7C-4.9 4.6 -5.2 2 -3.8 .5C-2.6 -.8 -1.8 -2.3 0 -2.3Z"/><ellipse cx="-5.3" cy="-2.3" rx="1.35" ry="2" transform="rotate(-24 -5.3 -2.3)"/><ellipse cx="-2.1" cy="-5.5" rx="1.45" ry="2.2" transform="rotate(-7 -2.1 -5.5)"/><ellipse cx="2.1" cy="-5.5" rx="1.45" ry="2.2" transform="rotate(7 2.1 -5.5)"/><ellipse cx="5.3" cy="-2.3" rx="1.35" ry="2" transform="rotate(24 5.3 -2.3)"/>';
+  const walk = svg("walk", "0 0 252 44", STOPS.map((_, i) => `<g transform="translate(${15 + i * 31.7} ${i % 2 ? 32 : 12}) rotate(90) scale(1.45)">${PRINT}</g>`).join(""));
+  // Half a paw made of cloud: one soft white shape with a glow round it, fading out towards the elbow
+  const PAW = "M33 0C32 34 34 62 29 86C27 90 23 92 20 97C12 106 9 118 13 129C16 138 25 141 32 138C36 146 46 148 51 142C56 148 66 146 70 138C77 141 86 138 89 129C93 118 90 106 82 97C79 92 75 90 73 86C68 62 70 34 69 0Z";
+  const paw = el("div", { className: "paw-guide" }, svg("", "-20 0 142 175", `<defs><filter id="cloud" x="-40%" y="-20%" width="180%" height="140%"><feGaussianBlur stdDeviation="6"/></filter><linearGradient id="fur" x1="0" x2="1"><stop offset="0" stop-color="#E9E6EE"/><stop offset=".3" stop-color="#FFFFFF"/><stop offset=".8" stop-color="#FFFFFF"/><stop offset="1" stop-color="#EEEBF2"/></linearGradient></defs><path d="${PAW}" fill="#FFFFFF" opacity=".85" filter="url(#cloud)"/><path d="${PAW}" fill="url(#fur)"/><path d="M32 138C30 133 30 127 32 121M51 142C50 136 50 130 51 123M70 138C72 133 72 127 70 121" fill="none" stroke="#C9C2D2" stroke-width="2.8" stroke-linecap="round"/>`));
+  const what = el("p", { className: "what" }), why = el("p", { className: "why" }), ask = el("p", { className: "ask" }), far = el("span", { className: "visually-hidden" });
+  const text = el("div", {}, what, why, ask, far); text.setAttribute("aria-live", "polite");
+  const quit = el("button", { type: "button", className: "quit", textContent: "End tour" });
+  const card = el("aside", { className: "guide" }, text, walk, quit); card.setAttribute("aria-label", "Tour");
+  document.body.append(el("div", { className: "veil" }), paw, card);
+
+  let live = false, wait = 0, goal = "", been = new Set();
+  const button = (id) => (id === "lap" ? $("#lap") : dockBtn(id)), label = (id) => $(".name", button(id)).textContent;
+  const left = () => Math.max(24, (innerWidth - 1324) / 2);       // the card keeps one place; windows open beside it
+  function aim() {
+    const li = button(goal).closest("li"), dock = $(".dock").getBoundingClientRect();
+    paw.style.setProperty("--px", `${dock.x + li.offsetLeft + li.offsetWidth - button(goal).offsetWidth / 2 - 53}px`); paw.style.setProperty("--py", `${dock.y - 88}px`);
+  }
+  function point() {                    // tap the next icon not opened yet
+    goal = STOPS.map((s) => s[0]).find((id) => !been.has(id)) || "";
+    $$(".dock li").forEach((li) => li.classList.remove("here"));
+    [...walk.children].forEach((g, i) => { g.classList.toggle("done", i < been.size); g.classList.toggle("next", i === been.size); });
+    far.textContent = `${been.size} of ${STOPS.length} seen.`;
+    if (!goal) return;
+    aim(); paw.classList.add("on"); button(goal).closest("li").classList.add("here"); ask.textContent = `${been.size ? "Next, press" : "Press"} ${label(goal)}.`;
+  }
+  function visit(id) {
+    clearTimeout(wait); been.add(id); paw.classList.remove("on"); ask.textContent = "";
+    $$(".dock li").forEach((li) => li.classList.remove("here"));
+    [...walk.children].forEach((g, i) => { g.classList.toggle("done", i < been.size); g.classList.remove("next"); });
+    [, what.textContent, why.textContent] = STOPS.find((s) => s[0] === id);
+    const w = wins.get(id);
+    if (w && order.includes(id)) {
+      order.filter((o) => o !== id).forEach((o) => shut(o, { quiet: true }));
+      const a = area(); place(w, left() + 324, a.top + Math.max(12, (a.bottom - a.top - w.offsetHeight) / 2));
+    }
+    if (been.size === STOPS.length) { ask.textContent = "That was the whole walk. The desk is yours."; quit.textContent = "Done"; wait = setTimeout(end, 12000); } else if (id === "lap") { const t = () => { if ($(".lap-cat").hidden) point(); else wait = setTimeout(t, 400); }; wait = setTimeout(t, 800); } else wait = setTimeout(point, 3200);
+  }
+  function start() {
+    clearTimeout(wait); if (!wide.matches) return;
+    if (!root.classList.contains("in-desk")) goDesk();
+    order.slice().forEach((o) => shut(o, { quiet: true })); nameTag();
+    live = true; been = new Set(); quit.textContent = "End tour"; card.style.setProperty("--gx", `${left()}px`);
+    what.textContent = "Have a look round"; why.textContent = "Follow the paw, or press anything you like.";
+    root.classList.add("touring"); point();
+  }
+  function end(done = true) {
+    clearTimeout(wait); if (!live) return;
+    const inside = card.contains(document.activeElement), open = order.at(-1);
+    live = false; paw.classList.remove("on"); root.classList.remove("touring"); $$(".dock li").forEach((li) => li.classList.remove("here"));
+    if (done) try { localStorage.setItem(KEY, "done"); } catch {}
+    if (open) { const w = wins.get(open); place(w, w.pos.x, w.pos.y); }
+    if (inside) button(open || "why").focus({ preventScroll: true });
+  }
+  // Three quiet seconds with the wallpaper first; opening anything yourself calls the tour off
+  function soon() { clearTimeout(wait); if (!wide.matches || seen()) return; wait = setTimeout(() => { if (root.classList.contains("in-desk") && !order.length && !live) start(); }, 3700); }
+
+  quit.addEventListener("click", () => end());
+  for (const w of wins.values()) w.addEventListener("shown", () => { if (live) queueMicrotask(() => visit(w.id)); });
+  $("#lap").addEventListener("click", () => { if (live && !$(".lap-cat").hidden) visit("lap"); });
+  addEventListener("resize", () => { if (!live) return; card.style.setProperty("--gx", `${left()}px`); if (goal) aim(); });
+  wide.addEventListener("change", () => end(false));
+  $(".panel nav").prepend(el("button", { type: "button", id: "tour", textContent: "Tour", onclick: start }));
+  return { soon, start, end, on: () => live };
+})();
+
 if (root.classList.contains("in-desk")) { const id = location.hash.slice(1); if (wins.has(id)) openWin(id); else root.classList.remove("in-desk"); }
+tidy();

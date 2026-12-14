@@ -26,6 +26,13 @@
 </head>
 <body>
 
+<svg hidden><defs>
+  <symbol id="i-bag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6L5 8zM8.5 8V7a3.5 3.5 0 0 1 7 0v1"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M10.2 8.8v6.4l5-3.2z"/></symbol>
+  <symbol id="i-term" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10l3 2.5L7 15M12.5 15H16"/></symbol>
+  <symbol id="i-git" viewBox="-4 -4 24 24"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></symbol>
+</defs></svg>
+
 <header class="panel">
   <a class="wordmark" href="#top">One Man Nine Lives</a>
   <p class="tag" aria-hidden="true"></p>
@@ -69,12 +76,12 @@
 </section>
 
 <div class="wallpaper" aria-hidden="true">
-  <img class="on-light" src="images/room-day.webp" width="2400" height="1350" alt="">
-  <img class="on-dark" src="images/room-night.webp" width="2400" height="1350" alt="">
+  <img class="on-light" src="images/room-day.webp" width="2560" height="1440" alt="">
+  <img class="on-dark" src="images/room-night.webp" width="2560" height="1440" alt="">
   <div class="live"></div>
 </div>
 
-<section class="win" id="why" data-title="Why" data-x="0.06" style="--w: 620px">
+<section class="win" id="why" data-title="Why" data-x="0.06" style="--w: 880px; --fit: 900px">
   <div class="win-body why-body">
     <h2 class="visually-hidden">Why I made it</h2>
     <img class="duo" src="images/hero.webp" width="1024" height="1024" alt="A bearded developer in an amber scarf types on a laptop; beside it on the desk a white cat in a red scarf licks its paw.">
@@ -87,37 +94,73 @@
   </div>
 </section>
 
-<section class="win" id="desktop" data-title="Desktop" data-x="0.5" style="--w: 1000px">
+<section class="win" id="desktop" data-title="Desktop" data-x="0.5" style="--w: 1000px; --fit: calc((100dvh - 400px) * 16 / 9 + 172px)">
   <div class="win-body">
     <h2>On the desktop</h2>
     <div class="gallery">
       <figure data-tab="theme" data-label="Desktop">
-        <img loading="lazy" class="on-light" src="images/theme-light.webp" width="1400" height="788" alt="One Man Nine Lives Light: Dolphin with Thumbs and Paws folders on the Sunbeam day wallpaper">
-        <img loading="lazy" class="on-dark" src="images/theme-dark.webp" width="1400" height="788" alt="One Man Nine Lives Dark: Dolphin with Thumbs and Paws folders on the Sunbeam night wallpaper">
+        <img loading="lazy" class="on-light" src="images/theme-light.webp" width="1920" height="1080" alt="One Man Nine Lives Light: Dolphin with Thumbs and Paws folders on the Sunbeam day wallpaper">
+        <img loading="lazy" class="on-dark" src="images/theme-dark.webp" width="1920" height="1080" alt="One Man Nine Lives Dark: Dolphin with Thumbs and Paws folders on the Sunbeam night wallpaper">
         <figcaption>One Man Nine Lives <span class="on-light">Light</span><span class="on-dark">Dark</span></figcaption>
       </figure>
-      <figure data-tab="live" data-label="Sunbeam Live"><img loading="lazy" src="images/sunbeam-live.webp" width="770" height="433" alt="Sunbeam Live: the cat breathes on the window seat while clouds pass the window"><figcaption>Sunbeam Live: he breathes, and steam rises from the coffee</figcaption></figure>
+      <figure data-tab="live" data-label="Sunbeam Live">
+        <img loading="lazy" class="on-light" src="images/sunbeam-live-light.webp" width="1920" height="1080" alt="Sunbeam Live by day: clouds in the window, the cat asleep in the sun">
+        <img loading="lazy" class="on-dark" src="images/sunbeam-live-dark.webp" width="1920" height="1080" alt="Sunbeam Live at night: moon and stars in the window, the cat asleep">
+        <figcaption>Sunbeam Live: the wallpaper moving behind this window</figcaption>
+      </figure>
       <figure data-tab="doorstep" data-label="Doorstep">
-        <img loading="lazy" class="on-light" src="images/doorstep-light.webp" width="1400" height="875" alt="Doorstep login by day: Casper on the doormat, eyes following the pointer">
-        <img loading="lazy" class="on-dark" src="images/doorstep-dark.webp" width="1400" height="875" alt="Doorstep login at night: Casper on the doormat, eyes following the pointer">
+        <img loading="lazy" class="on-light" src="images/doorstep-light.webp" width="1920" height="1080" alt="Doorstep login by day: Casper on the doormat, eyes following the pointer">
+        <img loading="lazy" class="on-dark" src="images/doorstep-dark.webp" width="1920" height="1080" alt="Doorstep login at night: Casper on the doormat, eyes following the pointer">
         <figcaption>Doorstep: his eyes follow your pointer</figcaption>
       </figure>
-      <figure data-tab="catnap" data-label="Catnap"><img loading="lazy" src="images/catnap.webp" width="640" height="400" alt="Catnap lock screen: Casper asleep and breathing"><figcaption>Catnap, always at night</figcaption></figure>
-      <figure data-tab="stretch" data-label="Morning Stretch"><img loading="lazy" src="images/morning-stretch.webp" width="960" height="450" alt="Morning Stretch splash animation"><figcaption>Morning Stretch, always dark</figcaption></figure>
+      <figure data-tab="catnap" data-label="Catnap">
+        <img loading="lazy" class="on-light" src="images/catnap-light.webp" width="1920" height="1080" alt="Catnap lock screen by day: Casper asleep on the doormat in front of a sunlit door">
+        <img loading="lazy" class="on-dark" src="images/catnap-dark.webp" width="1920" height="1080" alt="Catnap lock screen at night: Casper asleep on the doormat under the porch lamp">
+        <figcaption>Catnap: any time, any spot</figcaption>
+      </figure>
+      <figure data-tab="stretch" data-label="Morning Stretch">
+        <img loading="lazy" src="images/morning-stretch.webp" data-motion="images/morning-stretch-live.webp" width="1280" height="720" alt="Morning Stretch splash screen: Casper stretching on black, a ball of yarn spinning below">
+        <figcaption>Morning Stretch, always dark</figcaption>
+      </figure>
       <figure data-tab="colours" data-label="Tabby &amp; Tweed">
-        <img loading="lazy" class="on-light" src="images/colors-light.webp" width="420" height="300" alt="Tabby &amp; Tweed Light colours: selection, text, links and buttons">
-        <img loading="lazy" class="on-dark" src="images/colors-dark.webp" width="420" height="300" alt="Tabby &amp; Tweed Dark colours: selection, text, links and buttons">
+        <img loading="lazy" class="on-light" src="images/colors-light.webp" width="1920" height="1080" alt="Tabby &amp; Tweed Light colours: selection, text, links and buttons">
+        <img loading="lazy" class="on-dark" src="images/colors-dark.webp" width="1920" height="1080" alt="Tabby &amp; Tweed Dark colours: selection, text, links and buttons">
         <figcaption>Tabby &amp; Tweed <span class="on-light">Light</span><span class="on-dark">Dark</span></figcaption>
       </figure>
       <figure data-tab="perch" data-label="Window Perch">
-        <img loading="lazy" class="on-light" src="images/perch-light-rest.webp" width="720" height="120" alt="Window Perch title bar, light: yellow, green and red cat-head buttons">
-        <img loading="lazy" class="on-dark" src="images/perch-dark-rest.webp" width="720" height="120" alt="Window Perch title bar, dark: yellow, green and red cat-head buttons">
-        <figcaption>Window Perch at rest: just the colours</figcaption>
+        <img loading="lazy" class="on-light" src="images/perch-light.webp" width="1920" height="1080" alt="Window Perch, light: cat-head buttons in yellow, green and red, with eyes on hover and grey when inactive">
+        <img loading="lazy" class="on-dark" src="images/perch-dark.webp" width="1920" height="1080" alt="Window Perch, dark: cat-head buttons in yellow, green and red, with eyes on hover and grey when inactive">
+        <figcaption>Window Perch: colours at rest, eyes on hover</figcaption>
       </figure>
-      <figure data-tab="perch" data-label="Window Perch">
-        <img loading="lazy" class="on-light" src="images/perch-light-hover.webp" width="720" height="120" alt="Window Perch on hover, light: the heads brighten and show their eyes, dashes, circles and crosses">
-        <img loading="lazy" class="on-dark" src="images/perch-dark-hover.webp" width="720" height="120" alt="Window Perch on hover, dark: the heads brighten and show their eyes, dashes, circles and crosses">
-        <figcaption>On hover: minimise, maximise, close</figcaption>
+      <figure data-tab="laser" data-label="Laser Pointer">
+        <img loading="lazy" class="on-light" src="images/cursors-light.webp" width="1920" height="1080" alt="Laser Pointer cursors, light: a laser pointer, cat paws that grab, and the resize, zoom and text cursors">
+        <img loading="lazy" class="on-dark" src="images/cursors-dark.webp" width="1920" height="1080" alt="Laser Pointer cursors, dark: a laser pointer, cat paws that grab, and the resize, zoom and text cursors">
+        <figcaption>Laser Pointer: the hand holding it, the cat chasing it</figcaption>
+      </figure>
+      <figure data-tab="shift" data-label="Night Shift">
+        <img loading="lazy" class="on-light" src="images/night-shift-light.webp" width="1920" height="1080" alt="Night Shift, light: the panel, calendar and a notification in the Plasma style">
+        <img loading="lazy" class="on-dark" src="images/night-shift-dark.webp" width="1920" height="1080" alt="Night Shift, dark: the panel, calendar and a notification in the Plasma style">
+        <figcaption>Night Shift: panel, popups and notifications</figcaption>
+      </figure>
+      <figure data-tab="tag" data-label="Name Tag">
+        <img loading="lazy" class="on-light" src="images/name-tag-light.webp" width="1120" height="630" alt="Name Tag, light: the icon and title of the open window in the panel">
+        <img loading="lazy" class="on-dark" src="images/name-tag-dark.webp" width="1120" height="630" alt="Name Tag, dark: the icon and title of the open window in the panel">
+        <figcaption>Name Tag: what is open, in the panel. This page wears one too.</figcaption>
+      </figure>
+      <figure data-tab="laptime" data-label="Lap Time">
+        <img loading="lazy" class="on-light" src="images/lap-time-light.webp" width="1200" height="675" alt="Lap Time, light: the next eye break and stretch break, with pause and take now buttons">
+        <img loading="lazy" class="on-dark" src="images/lap-time-dark.webp" width="1200" height="675" alt="Lap Time, dark: the next eye break and stretch break, with pause and take now buttons">
+        <figcaption>Lap Time: an eye break every 20 minutes, a stretch every 50</figcaption>
+      </figure>
+      <figure data-tab="whiskers" data-label="Whiskers">
+        <img loading="lazy" class="on-light" src="images/whiskers-light.webp" width="1200" height="675" alt="Whiskers, light: one thing needs attention, with the command that fixes it, and three checks all good">
+        <img loading="lazy" class="on-dark" src="images/whiskers-dark.webp" width="1200" height="675" alt="Whiskers, dark: one thing needs attention, with the command that fixes it, and three checks all good">
+        <figcaption>Whiskers: what is wrong, in plain words, with the fix to copy (sample report)</figcaption>
+      </figure>
+      <figure data-tab="drawer" data-label="Treat Drawer">
+        <img loading="lazy" class="on-light" src="images/drawer-light.webp" width="1920" height="1080" alt="Treat Drawer, light: every app in one full-screen grid with a search bar on top">
+        <img loading="lazy" class="on-dark" src="images/drawer-dark.webp" width="1920" height="1080" alt="Treat Drawer, dark: every app in one full-screen grid with a search bar on top">
+        <figcaption>Treat Drawer: everything in one drawer. Type to search.</figcaption>
       </figure>
     </div>
   </div>
@@ -130,26 +173,26 @@
     <table>
       <thead><tr><th scope="col">Part</th><th scope="col">For the man</th><th scope="col">For the cat</th><th scope="col">Get it</th></tr></thead>
       <tbody>
-        <tr><th scope="row"><span data-see="desktop:theme">One Man Nine Lives</span><small>Global theme</small></th><td data-side="For the man">one man</td><td data-side="For the cat">nine lives</td><td class="get"><a href="https://store.kde.org/p/2384245" aria-label="One Man Nine Lives: KDE Store">KDE Store</a><a href="https://github.com/one-man-nine-lives/one-man-nine-lives/tree/main/look-and-feel/one-man-nine-lives" aria-label="One Man Nine Lives: source">Source</a></td></tr>
-        <tr><th scope="row"><span data-see="door">Doorstep</span><small>Login screen</small></th><td data-side="For the man">coming home</td><td data-side="For the cat">waiting at the door</td><td class="get"><a href="https://github.com/one-man-nine-lives/one-man-nine-lives/tree/main/sddm/doorstep" aria-label="Doorstep: source">Source</a></td></tr>
-        <tr><th scope="row"><span data-see="catnap">Catnap</span><small>Lock screen</small></th><td data-side="For the man">a nap at the desk</td><td data-side="For the cat">the 16th nap today</td><td class="get"><a href="https://store.kde.org/p/2384252" aria-label="Catnap: KDE Store">KDE Store</a><a href="https://github.com/one-man-nine-lives/one-man-nine-lives/tree/main/look-and-feel/one-man-nine-lives/catnap" aria-label="Catnap: source">Source</a></td></tr>
-        <tr><th scope="row"><span data-see="desktop:stretch">Morning Stretch</span><small>Splash screen</small></th><td data-side="For the man">waking up</td><td data-side="For the cat">the first big stretch</td><td class="get"><a href="https://store.kde.org/p/2005164" aria-label="Morning Stretch: KDE Store">KDE Store</a><a href="https://github.com/one-man-nine-lives/one-man-nine-lives/tree/main/splash/morning-stretch" aria-label="Morning Stretch: source">Source</a></td></tr>
-        <tr><th scope="row"><span data-see="process">Sunbeam</span><small>Wallpapers</small></th><td data-side="For the man">morning light</td><td data-side="For the cat">the warm spot</td><td class="get"><a href="https://store.kde.org/p/2384233" aria-label="Sunbeam: KDE Store">KDE Store</a><a href="https://store.kde.org/p/2384239" aria-label="Sunbeam: Live version">Live version</a><a href="https://github.com/one-man-nine-lives/one-man-nine-lives/tree/main/wallpapers/sunbeam" aria-label="Sunbeam: source">Source</a></td></tr>
-        <tr><th scope="row"><span data-see="desktop:colours">Tabby &amp; Tweed</span><small>Colours</small></th><td data-side="For the man">a tweed jacket</td><td data-side="For the cat">a tabby coat</td><td class="get"><a href="https://store.kde.org/p/2384141" aria-label="Tabby &amp; Tweed: KDE Store">KDE Store</a><a href="https://github.com/one-man-nine-lives/one-man-nine-lives/tree/main/color-scheme/tabby-and-tweed" aria-label="Tabby &amp; Tweed: source">Source</a></td></tr>
-        <tr><th scope="row"><span data-see="icons">Thumbs &amp; Paws</span><small>Icons</small></th><td data-side="For the man">thumbs</td><td data-side="For the cat">paws</td><td class="get"><a href="https://store.kde.org/p/2384185" aria-label="Thumbs &amp; Paws: KDE Store">KDE Store</a><a href="https://github.com/one-man-nine-lives/one-man-nine-lives/tree/main/icons/thumbs-and-paws" aria-label="Thumbs &amp; Paws: source">Source</a></td></tr>
-        <tr><th scope="row">Laser Pointer<small>Cursors</small></th><td data-side="For the man">the hand holding it</td><td data-side="For the cat">the cat chasing it</td><td class="get"><a href="https://store.kde.org/p/2384187" aria-label="Laser Pointer: KDE Store">KDE Store</a><a href="https://github.com/one-man-nine-lives/one-man-nine-lives/tree/main/cursors/laser-pointer" aria-label="Laser Pointer: source">Source</a></td></tr>
-        <tr><th scope="row"><span data-see="desktop:perch">Window Perch</span><small>Window buttons</small></th><td data-side="For the man">windows</td><td data-side="For the cat">the windowsill</td><td class="get"><a href="https://store.kde.org/p/2384143" aria-label="Window Perch: KDE Store">KDE Store</a><a href="https://github.com/one-man-nine-lives/one-man-nine-lives/tree/main/window-decoration/window-perch-aurorae" aria-label="Window Perch: source">Source</a></td></tr>
-        <tr><th scope="row"><span data-see="install">Night Shift</span><small>Plasma style, Konsole</small></th><td data-side="For the man">late-night work</td><td data-side="For the cat">a nocturnal hunter</td><td class="get"><a href="https://store.kde.org/p/2384229" aria-label="Night Shift: KDE Store">KDE Store</a><a href="https://store.kde.org/p/2384225" aria-label="Night Shift: For Konsole">For Konsole</a><a href="https://github.com/one-man-nine-lives/one-man-nine-lives/tree/main/plasma-style/night-shift" aria-label="Night Shift: source">Source</a></td></tr>
-        <tr><th scope="row">Whiskers<small>System watch</small></th><td data-side="For the man">the untrimmed beard</td><td data-side="For the cat">senses trouble first</td><td class="get"><a href="https://github.com/one-man-nine-lives/one-man-nine-lives/tree/main/whiskers" aria-label="Whiskers: source">Source</a></td></tr>
-        <tr><th scope="row">Name Tag<small>Window title</small></th><td data-side="For the man">a name badge</td><td data-side="For the cat">a collar tag</td><td class="get"><a href="https://store.kde.org/p/2384253" aria-label="Name Tag: KDE Store">KDE Store</a><a href="https://github.com/one-man-nine-lives/one-man-nine-lives/tree/main/widgets/name-tag" aria-label="Name Tag: source">Source</a></td></tr>
-        <tr><th scope="row"><span data-see="lap">Lap Time</span><small>Break reminder</small></th><td data-side="For the man">your lap time</td><td data-side="For the cat">the cat on your lap</td><td class="get"><a href="https://github.com/one-man-nine-lives/one-man-nine-lives/tree/main/widgets/lap-time" aria-label="Lap Time: source">Source</a></td></tr>
-        <tr><th scope="row">Treat Drawer<small>App launcher</small></th><td data-side="For the man">has everything in it</td><td data-side="For the cat">gets a cat running</td><td class="get"><a href="https://store.kde.org/p/2384121" aria-label="Treat Drawer: KDE Store">KDE Store</a><a href="https://github.com/one-man-nine-lives/treat-drawer" aria-label="Treat Drawer: source">Source</a></td></tr>
+        <tr><th scope="row"><img class="logo" src="images/logos/one-man-nine-lives.webp" data-motion="images/logos/one-man-nine-lives-live.webp" width="48" height="48" alt="" loading="lazy"><div><span data-see="desktop:theme">One Man Nine Lives</span><small>Global theme</small></div></th><td data-side="For the man">one man</td><td data-side="For the cat">nine lives</td><td class="get"><a href="https://store.kde.org/p/2384245" aria-label="One Man Nine Lives: Get it from the KDE Store" title="Get it from the KDE Store"><svg aria-hidden="true"><use href="#i-bag"/></svg><span class="word">KDE Store</span></a><a href="https://github.com/one-man-nine-lives/one-man-nine-lives/tree/main/look-and-feel/one-man-nine-lives" aria-label="One Man Nine Lives: Source on GitHub" title="Source on GitHub"><svg aria-hidden="true"><use href="#i-git"/></svg><span class="word">Source</span></a></td></tr>
+        <tr><th scope="row"><img class="logo" src="images/logos/doorstep.webp" data-motion="images/logos/doorstep-live.webp" width="48" height="48" alt="" loading="lazy"><div><span data-see="door">Doorstep</span><small>Login screen</small></div></th><td data-side="For the man">coming home</td><td data-side="For the cat">waiting at the door</td><td class="get"><a href="https://github.com/one-man-nine-lives/one-man-nine-lives/tree/main/sddm/doorstep" aria-label="Doorstep: Source on GitHub" title="Source on GitHub"><svg aria-hidden="true"><use href="#i-git"/></svg><span class="word">Source</span></a></td></tr>
+        <tr><th scope="row"><img class="logo" src="images/logos/catnap.webp" data-motion="images/logos/catnap-live.webp" width="48" height="48" alt="" loading="lazy"><div><span data-see="catnap">Catnap</span><small>Lock screen</small></div></th><td data-side="For the man">a nap at the desk</td><td data-side="For the cat">the 16th nap today</td><td class="get"><a href="https://store.kde.org/p/2384252" aria-label="Catnap: Get it from the KDE Store" title="Get it from the KDE Store"><svg aria-hidden="true"><use href="#i-bag"/></svg><span class="word">KDE Store</span></a><a href="https://github.com/one-man-nine-lives/one-man-nine-lives/tree/main/look-and-feel/one-man-nine-lives/catnap" aria-label="Catnap: Source on GitHub" title="Source on GitHub"><svg aria-hidden="true"><use href="#i-git"/></svg><span class="word">Source</span></a></td></tr>
+        <tr><th scope="row"><img class="logo" src="images/logos/morning-stretch.webp" data-motion="images/logos/morning-stretch-live.webp" width="48" height="48" alt="" loading="lazy"><div><span data-see="desktop:stretch">Morning Stretch</span><small>Splash screen</small></div></th><td data-side="For the man">waking up</td><td data-side="For the cat">the first big stretch</td><td class="get"><a href="https://store.kde.org/p/2005164" aria-label="Morning Stretch: Get it from the KDE Store" title="Get it from the KDE Store"><svg aria-hidden="true"><use href="#i-bag"/></svg><span class="word">KDE Store</span></a><a href="https://github.com/one-man-nine-lives/one-man-nine-lives/tree/main/splash/morning-stretch" aria-label="Morning Stretch: Source on GitHub" title="Source on GitHub"><svg aria-hidden="true"><use href="#i-git"/></svg><span class="word">Source</span></a></td></tr>
+        <tr><th scope="row"><img class="logo" src="images/logos/sunbeam.webp" data-motion="images/logos/sunbeam-live.webp" width="48" height="48" alt="" loading="lazy"><div><span data-see="process">Sunbeam</span><small>Wallpapers</small></div></th><td data-side="For the man">morning light</td><td data-side="For the cat">the warm spot</td><td class="get"><a href="https://store.kde.org/p/2384233" aria-label="Sunbeam: Get it from the KDE Store" title="Get it from the KDE Store"><svg aria-hidden="true"><use href="#i-bag"/></svg><span class="word">KDE Store</span></a><a href="https://store.kde.org/p/2384239" aria-label="Sunbeam: Live version on the KDE Store" title="Live version on the KDE Store"><svg aria-hidden="true"><use href="#i-play"/></svg><span class="word">Live version</span></a><a href="https://github.com/one-man-nine-lives/one-man-nine-lives/tree/main/wallpapers/sunbeam" aria-label="Sunbeam: Source on GitHub" title="Source on GitHub"><svg aria-hidden="true"><use href="#i-git"/></svg><span class="word">Source</span></a></td></tr>
+        <tr><th scope="row"><img class="logo" src="images/logos/tabby-and-tweed.webp" data-motion="images/logos/tabby-and-tweed-live.webp" width="48" height="48" alt="" loading="lazy"><div><span data-see="desktop:colours">Tabby &amp; Tweed</span><small>Colours</small></div></th><td data-side="For the man">a tweed jacket</td><td data-side="For the cat">a tabby coat</td><td class="get"><a href="https://store.kde.org/p/2384141" aria-label="Tabby &amp; Tweed: Get it from the KDE Store" title="Get it from the KDE Store"><svg aria-hidden="true"><use href="#i-bag"/></svg><span class="word">KDE Store</span></a><a href="https://github.com/one-man-nine-lives/one-man-nine-lives/tree/main/color-scheme/tabby-and-tweed" aria-label="Tabby &amp; Tweed: Source on GitHub" title="Source on GitHub"><svg aria-hidden="true"><use href="#i-git"/></svg><span class="word">Source</span></a></td></tr>
+        <tr><th scope="row"><img class="logo" src="images/logos/thumbs-and-paws.webp" data-motion="images/logos/thumbs-and-paws-live.webp" width="48" height="48" alt="" loading="lazy"><div><span data-see="icons">Thumbs &amp; Paws</span><small>Icons</small></div></th><td data-side="For the man">thumbs</td><td data-side="For the cat">paws</td><td class="get"><a href="https://store.kde.org/p/2384185" aria-label="Thumbs &amp; Paws: Get it from the KDE Store" title="Get it from the KDE Store"><svg aria-hidden="true"><use href="#i-bag"/></svg><span class="word">KDE Store</span></a><a href="https://github.com/one-man-nine-lives/one-man-nine-lives/tree/main/icons/thumbs-and-paws" aria-label="Thumbs &amp; Paws: Source on GitHub" title="Source on GitHub"><svg aria-hidden="true"><use href="#i-git"/></svg><span class="word">Source</span></a></td></tr>
+        <tr><th scope="row"><img class="logo" src="images/logos/laser-pointer.webp" data-motion="images/logos/laser-pointer-live.webp" width="48" height="48" alt="" loading="lazy"><div><span data-see="desktop:laser">Laser Pointer</span><small>Cursors</small></div></th><td data-side="For the man">the hand holding it</td><td data-side="For the cat">the cat chasing it</td><td class="get"><a href="https://store.kde.org/p/2384187" aria-label="Laser Pointer: Get it from the KDE Store" title="Get it from the KDE Store"><svg aria-hidden="true"><use href="#i-bag"/></svg><span class="word">KDE Store</span></a><a href="https://github.com/one-man-nine-lives/one-man-nine-lives/tree/main/cursors/laser-pointer" aria-label="Laser Pointer: Source on GitHub" title="Source on GitHub"><svg aria-hidden="true"><use href="#i-git"/></svg><span class="word">Source</span></a></td></tr>
+        <tr><th scope="row"><img class="logo" src="images/logos/window-perch.webp" data-motion="images/logos/window-perch-live.webp" width="48" height="48" alt="" loading="lazy"><div><span data-see="desktop:perch">Window Perch</span><small>Window buttons</small></div></th><td data-side="For the man">windows</td><td data-side="For the cat">the windowsill</td><td class="get"><a href="https://store.kde.org/p/2384143" aria-label="Window Perch: Get it from the KDE Store" title="Get it from the KDE Store"><svg aria-hidden="true"><use href="#i-bag"/></svg><span class="word">KDE Store</span></a><a href="https://github.com/one-man-nine-lives/one-man-nine-lives/tree/main/window-decoration/window-perch-aurorae" aria-label="Window Perch: Source on GitHub" title="Source on GitHub"><svg aria-hidden="true"><use href="#i-git"/></svg><span class="word">Source</span></a></td></tr>
+        <tr><th scope="row"><img class="logo" src="images/logos/night-shift.webp" data-motion="images/logos/night-shift-live.webp" width="48" height="48" alt="" loading="lazy"><div><span data-see="desktop:shift">Night Shift</span><small>Plasma style, Konsole</small></div></th><td data-side="For the man">late-night work</td><td data-side="For the cat">a nocturnal hunter</td><td class="get"><a href="https://store.kde.org/p/2384229" aria-label="Night Shift: Get it from the KDE Store" title="Get it from the KDE Store"><svg aria-hidden="true"><use href="#i-bag"/></svg><span class="word">KDE Store</span></a><a href="https://store.kde.org/p/2384225" aria-label="Night Shift: Konsole colours on the KDE Store" title="Konsole colours on the KDE Store"><svg aria-hidden="true"><use href="#i-term"/></svg><span class="word">For Konsole</span></a><a href="https://github.com/one-man-nine-lives/one-man-nine-lives/tree/main/plasma-style/night-shift" aria-label="Night Shift: Source on GitHub" title="Source on GitHub"><svg aria-hidden="true"><use href="#i-git"/></svg><span class="word">Source</span></a></td></tr>
+        <tr><th scope="row"><img class="logo" src="images/logos/whiskers.webp" data-motion="images/logos/whiskers-live.webp" width="48" height="48" alt="" loading="lazy"><div><span data-see="desktop:whiskers">Whiskers</span><small>System watch</small></div></th><td data-side="For the man">the untrimmed beard</td><td data-side="For the cat">senses trouble first</td><td class="get"><a href="https://github.com/one-man-nine-lives/one-man-nine-lives/tree/main/whiskers" aria-label="Whiskers: Source on GitHub" title="Source on GitHub"><svg aria-hidden="true"><use href="#i-git"/></svg><span class="word">Source</span></a></td></tr>
+        <tr><th scope="row"><img class="logo" src="images/logos/name-tag.webp" data-motion="images/logos/name-tag-live.webp" width="48" height="48" alt="" loading="lazy"><div><span data-see="tag">Name Tag</span><small>Window title</small></div></th><td data-side="For the man">a name badge</td><td data-side="For the cat">a collar tag</td><td class="get"><a href="https://store.kde.org/p/2384253" aria-label="Name Tag: Get it from the KDE Store" title="Get it from the KDE Store"><svg aria-hidden="true"><use href="#i-bag"/></svg><span class="word">KDE Store</span></a><a href="https://github.com/one-man-nine-lives/one-man-nine-lives/tree/main/widgets/name-tag" aria-label="Name Tag: Source on GitHub" title="Source on GitHub"><svg aria-hidden="true"><use href="#i-git"/></svg><span class="word">Source</span></a></td></tr>
+        <tr><th scope="row"><img class="logo" src="images/logos/lap-time.webp" data-motion="images/logos/lap-time-live.webp" width="48" height="48" alt="" loading="lazy"><div><span data-see="lap">Lap Time</span><small>Break reminder</small></div></th><td data-side="For the man">your lap time</td><td data-side="For the cat">the cat on your lap</td><td class="get"><a href="https://github.com/one-man-nine-lives/one-man-nine-lives/tree/main/widgets/lap-time" aria-label="Lap Time: Source on GitHub" title="Source on GitHub"><svg aria-hidden="true"><use href="#i-git"/></svg><span class="word">Source</span></a></td></tr>
+        <tr><th scope="row"><img class="logo" src="images/logos/treat-drawer.webp" data-motion="images/logos/treat-drawer-live.webp" width="48" height="48" alt="" loading="lazy"><div><span data-see="desktop:drawer">Treat Drawer</span><small>App launcher</small></div></th><td data-side="For the man">has everything in it</td><td data-side="For the cat">gets a cat running</td><td class="get"><a href="https://store.kde.org/p/2384121" aria-label="Treat Drawer: Get it from the KDE Store" title="Get it from the KDE Store"><svg aria-hidden="true"><use href="#i-bag"/></svg><span class="word">KDE Store</span></a><a href="https://github.com/one-man-nine-lives/treat-drawer" aria-label="Treat Drawer: Source on GitHub" title="Source on GitHub"><svg aria-hidden="true"><use href="#i-git"/></svg><span class="word">Source</span></a></td></tr>
       </tbody>
     </table>
   </div>
 </section>
 
-<section class="win" id="process" data-title="Drafts" data-x="0.4" style="--w: 860px">
+<section class="win" id="process" data-title="Drafts" data-x="0.4" style="--w: 860px; --fit: calc((100dvh - 440px) * 16 / 9)">
   <div class="win-body">
     <h2>From prompt to pixels</h2>
     <p class="lead">Sunbeam took five drafts in ComfyUI on this laptop, then a hand-fix and an upscale.<span class="on-dark"> At night each draft is redrawn in moonlight for this page.</span></p>
@@ -170,21 +213,38 @@
     <p class="lead">70 drawn icons. Casper shows up only where a real cat would.</p>
     <ul class="icons">
       <li><span class="ic" style="--l: url(images/icons/light/folder.svg); --d: url(images/icons/dark/folder.svg)"></span>Folder</li>
-      <li><span class="ic" style="--l: url(images/icons/light/folder-home.svg); --d: url(images/icons/dark/folder-home.svg)"></span>Home</li>
       <li><span class="ic" style="--l: url(images/icons/light/internet-mail.svg); --d: url(images/icons/dark/internet-mail.svg)"></span>Mail</li>
       <li><span class="ic" style="--l: url(images/icons/light/user-trash-full.svg); --d: url(images/icons/dark/user-trash-full.svg)"></span>Bin, full</li>
       <li><span class="ic" style="--l: url(images/icons/light/plasmadiscover.svg); --d: url(images/icons/dark/plasmadiscover.svg)"></span>Discover</li>
       <li><span class="ic" style="--l: url(images/icons/light/system-search.svg); --d: url(images/icons/dark/system-search.svg)"></span>Search</li>
-      <li><span class="ic" style="--l: url(images/icons/light/utilities-terminal.svg); --d: url(images/icons/dark/utilities-terminal.svg)"></span>Terminal</li>
-      <li><span class="ic" style="--l: url(images/icons/light/drive-harddisk.svg); --d: url(images/icons/dark/drive-harddisk.svg)"></span>Hard disk</li>
-      <li><span class="ic" style="--l: url(images/icons/light/folder-favorites.svg); --d: url(images/icons/dark/folder-favorites.svg)"></span>Favourites</li>
       <li><span class="ic" style="--l: url(images/icons/light/package-x-generic.svg); --d: url(images/icons/dark/package-x-generic.svg)"></span>Package</li>
-      <li><span class="ic" style="--l: url(images/icons/light/accessories-calculator.svg); --d: url(images/icons/dark/accessories-calculator.svg)"></span>Calculator</li>
-      <li><span class="ic" style="--l: url(images/icons/light/application-pdf.svg); --d: url(images/icons/dark/application-pdf.svg)"></span>PDF</li>
-      <li><span class="ic" style="--l: url(images/icons/light/audio-x-generic.svg); --d: url(images/icons/dark/audio-x-generic.svg)"></span>Audio</li>
-      <li><span class="ic" style="--l: url(images/icons/light/dialog-error.svg); --d: url(images/icons/dark/dialog-error.svg)"></span>Error</li>
-      <li><span class="ic" style="--l: url(images/icons/light/dialog-password.svg); --d: url(images/icons/dark/dialog-password.svg)"></span>Password</li>
       <li><span class="ic" style="--l: url(images/icons/light/dialog-warning.svg); --d: url(images/icons/dark/dialog-warning.svg)"></span>Warning</li>
+      <li><span class="ic" style="--l: url(images/icons/light/preferences-system.svg); --d: url(images/icons/dark/preferences-system.svg)"></span>Settings</li>
+      <li><span class="ic" style="--l: url(images/icons/light/dialog-password.svg); --d: url(images/icons/dark/dialog-password.svg)"></span>Password</li>
+      <li><span class="ic" style="--l: url(images/icons/light/drive-harddisk.svg); --d: url(images/icons/dark/drive-harddisk.svg)"></span>Hard disk</li>
+      <li><span class="ic" style="--l: url(images/icons/light/system-help.svg); --d: url(images/icons/dark/system-help.svg)"></span>Help</li>
+      <li><span class="ic" style="--l: url(images/icons/light/internet-web-browser.svg); --d: url(images/icons/dark/internet-web-browser.svg)"></span>Browser</li>
+      <li><span class="ic" style="--l: url(images/icons/light/system-file-manager.svg); --d: url(images/icons/dark/system-file-manager.svg)"></span>File manager</li>
+      <li><span class="ic" style="--l: url(images/icons/light/dialog-error.svg); --d: url(images/icons/dark/dialog-error.svg)"></span>Error</li>
+      <li><span class="ic" style="--l: url(images/icons/light/user-trash.svg); --d: url(images/icons/dark/user-trash.svg)"></span>Bin</li>
+      <li><span class="ic" style="--l: url(images/icons/light/folder-home.svg); --d: url(images/icons/dark/folder-home.svg)"></span>Home</li>
+      <li><span class="ic" style="--l: url(images/icons/light/folder-favorites.svg); --d: url(images/icons/dark/folder-favorites.svg)"></span>Favourites</li>
+      <li><span class="ic" style="--l: url(images/icons/light/folder-desktop.svg); --d: url(images/icons/dark/folder-desktop.svg)"></span>Desktop</li>
+      <li><span class="ic" style="--l: url(images/icons/light/folder-pictures.svg); --d: url(images/icons/dark/folder-pictures.svg)"></span>Pictures</li>
+      <li><span class="ic" style="--l: url(images/icons/light/spectacle.svg); --d: url(images/icons/dark/spectacle.svg)"></span>Spectacle</li>
+      <li><span class="ic" style="--l: url(images/icons/light/office-calendar.svg); --d: url(images/icons/dark/office-calendar.svg)"></span>Calendar</li>
+      <li><span class="ic" style="--l: url(images/icons/light/accessories-calculator.svg); --d: url(images/icons/dark/accessories-calculator.svg)"></span>Calculator</li>
+      <li><span class="ic" style="--l: url(images/icons/light/image-x-generic.svg); --d: url(images/icons/dark/image-x-generic.svg)"></span>Image</li>
+      <li><span class="ic" style="--l: url(images/icons/light/folder-music.svg); --d: url(images/icons/dark/folder-music.svg)"></span>Music</li>
+      <li><span class="ic" style="--l: url(images/icons/light/folder-videos.svg); --d: url(images/icons/dark/folder-videos.svg)"></span>Videos</li>
+      <li><span class="ic" style="--l: url(images/icons/light/folder-downloads.svg); --d: url(images/icons/dark/folder-downloads.svg)"></span>Downloads</li>
+      <li><span class="ic" style="--l: url(images/icons/light/folder-documents.svg); --d: url(images/icons/dark/folder-documents.svg)"></span>Documents</li>
+      <li><span class="ic" style="--l: url(images/icons/light/utilities-terminal.svg); --d: url(images/icons/dark/utilities-terminal.svg)"></span>Terminal</li>
+      <li><span class="ic" style="--l: url(images/icons/light/audio-x-generic.svg); --d: url(images/icons/dark/audio-x-generic.svg)"></span>Audio</li>
+      <li><span class="ic" style="--l: url(images/icons/light/video-x-generic.svg); --d: url(images/icons/dark/video-x-generic.svg)"></span>Video</li>
+      <li><span class="ic" style="--l: url(images/icons/light/application-pdf.svg); --d: url(images/icons/dark/application-pdf.svg)"></span>PDF</li>
+      <li><span class="ic" style="--l: url(images/icons/light/text-x-script.svg); --d: url(images/icons/dark/text-x-script.svg)"></span>Script</li>
+      <li><span class="ic" style="--l: url(images/icons/light/text-x-generic.svg); --d: url(images/icons/dark/text-x-generic.svg)"></span>Text</li>
       <li><span class="ic" style="--l: url(images/icons/light/drive-removable-media.svg); --d: url(images/icons/dark/drive-removable-media.svg)"></span>USB drive</li>
       <li><span class="ic" style="--l: url(images/icons/light/folder-activities.svg); --d: url(images/icons/dark/folder-activities.svg)"></span>Activities</li>
       <li><span class="ic" style="--l: url(images/icons/light/folder-android.svg); --d: url(images/icons/dark/folder-android.svg)"></span>Android</li>
@@ -195,10 +255,7 @@
       <li><span class="ic" style="--l: url(images/icons/light/folder-cloud.svg); --d: url(images/icons/dark/folder-cloud.svg)"></span>Cloud</li>
       <li><span class="ic" style="--l: url(images/icons/light/folder-database.svg); --d: url(images/icons/dark/folder-database.svg)"></span>Database</li>
       <li><span class="ic" style="--l: url(images/icons/light/folder-design.svg); --d: url(images/icons/dark/folder-design.svg)"></span>Design</li>
-      <li><span class="ic" style="--l: url(images/icons/light/folder-desktop.svg); --d: url(images/icons/dark/folder-desktop.svg)"></span>Desktop</li>
       <li><span class="ic" style="--l: url(images/icons/light/folder-development.svg); --d: url(images/icons/dark/folder-development.svg)"></span>Development</li>
-      <li><span class="ic" style="--l: url(images/icons/light/folder-documents.svg); --d: url(images/icons/dark/folder-documents.svg)"></span>Documents</li>
-      <li><span class="ic" style="--l: url(images/icons/light/folder-downloads.svg); --d: url(images/icons/dark/folder-downloads.svg)"></span>Downloads</li>
       <li><span class="ic" style="--l: url(images/icons/light/folder-extension.svg); --d: url(images/icons/dark/folder-extension.svg)"></span>Extension</li>
       <li><span class="ic" style="--l: url(images/icons/light/folder-games.svg); --d: url(images/icons/dark/folder-games.svg)"></span>Games</li>
       <li><span class="ic" style="--l: url(images/icons/light/folder-git.svg); --d: url(images/icons/dark/folder-git.svg)"></span>Git</li>
@@ -207,10 +264,8 @@
       <li><span class="ic" style="--l: url(images/icons/light/folder-language.svg); --d: url(images/icons/dark/folder-language.svg)"></span>Language</li>
       <li><span class="ic" style="--l: url(images/icons/light/folder-locked.svg); --d: url(images/icons/dark/folder-locked.svg)"></span>Locked</li>
       <li><span class="ic" style="--l: url(images/icons/light/folder-mail.svg); --d: url(images/icons/dark/folder-mail.svg)"></span>Mail</li>
-      <li><span class="ic" style="--l: url(images/icons/light/folder-music.svg); --d: url(images/icons/dark/folder-music.svg)"></span>Music</li>
       <li><span class="ic" style="--l: url(images/icons/light/folder-network.svg); --d: url(images/icons/dark/folder-network.svg)"></span>Network</li>
       <li><span class="ic" style="--l: url(images/icons/light/folder-notes.svg); --d: url(images/icons/dark/folder-notes.svg)"></span>Notes</li>
-      <li><span class="ic" style="--l: url(images/icons/light/folder-pictures.svg); --d: url(images/icons/dark/folder-pictures.svg)"></span>Pictures</li>
       <li><span class="ic" style="--l: url(images/icons/light/folder-podcast.svg); --d: url(images/icons/dark/folder-podcast.svg)"></span>Podcast</li>
       <li><span class="ic" style="--l: url(images/icons/light/folder-presentation.svg); --d: url(images/icons/dark/folder-presentation.svg)"></span>Presentation</li>
       <li><span class="ic" style="--l: url(images/icons/light/folder-print.svg); --d: url(images/icons/dark/folder-print.svg)"></span>Print</li>
@@ -224,21 +279,9 @@
       <li><span class="ic" style="--l: url(images/icons/light/folder-templates.svg); --d: url(images/icons/dark/folder-templates.svg)"></span>Templates</li>
       <li><span class="ic" style="--l: url(images/icons/light/folder-trash.svg); --d: url(images/icons/dark/folder-trash.svg)"></span>Bin folder</li>
       <li><span class="ic" style="--l: url(images/icons/light/folder-unlocked.svg); --d: url(images/icons/dark/folder-unlocked.svg)"></span>Unlocked</li>
-      <li><span class="ic" style="--l: url(images/icons/light/folder-videos.svg); --d: url(images/icons/dark/folder-videos.svg)"></span>Videos</li>
       <li><span class="ic" style="--l: url(images/icons/light/folder-windows.svg); --d: url(images/icons/dark/folder-windows.svg)"></span>Windows</li>
-      <li><span class="ic" style="--l: url(images/icons/light/image-x-generic.svg); --d: url(images/icons/dark/image-x-generic.svg)"></span>Image</li>
-      <li><span class="ic" style="--l: url(images/icons/light/internet-web-browser.svg); --d: url(images/icons/dark/internet-web-browser.svg)"></span>Browser</li>
       <li><span class="ic" style="--l: url(images/icons/light/network-server.svg); --d: url(images/icons/dark/network-server.svg)"></span>Server</li>
       <li><span class="ic" style="--l: url(images/icons/light/network-workgroup.svg); --d: url(images/icons/dark/network-workgroup.svg)"></span>Workgroup</li>
-      <li><span class="ic" style="--l: url(images/icons/light/office-calendar.svg); --d: url(images/icons/dark/office-calendar.svg)"></span>Calendar</li>
-      <li><span class="ic" style="--l: url(images/icons/light/preferences-system.svg); --d: url(images/icons/dark/preferences-system.svg)"></span>Settings</li>
-      <li><span class="ic" style="--l: url(images/icons/light/spectacle.svg); --d: url(images/icons/dark/spectacle.svg)"></span>Spectacle</li>
-      <li><span class="ic" style="--l: url(images/icons/light/system-file-manager.svg); --d: url(images/icons/dark/system-file-manager.svg)"></span>File manager</li>
-      <li><span class="ic" style="--l: url(images/icons/light/system-help.svg); --d: url(images/icons/dark/system-help.svg)"></span>Help</li>
-      <li><span class="ic" style="--l: url(images/icons/light/text-x-generic.svg); --d: url(images/icons/dark/text-x-generic.svg)"></span>Text</li>
-      <li><span class="ic" style="--l: url(images/icons/light/text-x-script.svg); --d: url(images/icons/dark/text-x-script.svg)"></span>Script</li>
-      <li><span class="ic" style="--l: url(images/icons/light/user-trash.svg); --d: url(images/icons/dark/user-trash.svg)"></span>Bin</li>
-      <li><span class="ic" style="--l: url(images/icons/light/video-x-generic.svg); --d: url(images/icons/dark/video-x-generic.svg)"></span>Video</li>
     </ul>
   </div>
 </section>

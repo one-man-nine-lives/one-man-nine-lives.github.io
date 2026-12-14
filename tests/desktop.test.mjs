@@ -61,14 +61,16 @@ test('every store listing and source folder is linked', async () => {
   await p.close();
 });
 
-test('the door opens onto one welcome window, and two at most', async () => {
+test('the door opens onto the bare desk, and two windows at most', async () => {
   const p = await open();
   assert.deepEqual(await openWins(p), []);
   await enter(p);
-  assert.deepEqual(await openWins(p), ['why']);
+  assert.deepEqual(await openWins(p), []);
   for (const id of ['names', 'install']) { await p.click(`.dock [data-open="${id}"]`); await wait(450); }
   assert.deepEqual((await openWins(p)).sort(), ['install', 'names']);
-  assert.equal(await p.evaluate(() => location.hash), '#install');
+  assert.ok(!(await p.evaluate(() => location.href)).includes('#'));
+  assert.equal(await p.$eval('.tag', (n) => n.textContent), 'Install');
+  assert.match(await p.$eval('.tag .ic', (n) => getComputedStyle(n).backgroundImage), /utilities-terminal/);
   assert.deepEqual(p.problems, []); await p.close();
 });
 
@@ -131,7 +133,7 @@ test('Catnap is day or night with the theme', async () => {
     await p.$eval('[data-see="catnap"]', (n) => n.click()); await wait(700);
     assert.ok(await p.$eval(`.catnap .backdrop.on-${scheme}`, (n) => n.offsetParent && n.naturalWidth > 0), scheme);
     const art = await p.$$eval('.nap-cat i', (n) => n.map((i) => getComputedStyle(i).backgroundImage));
-    assert.ok(art.every((a) => a.includes(`/catnap/${scheme}/`)), `${art}`);
+    assert.ok(art.every((a) => a.includes('/catnap/asleep-')), `${art}`);
     await p.keyboard.press('a'); await wait(300);
   }
   assert.deepEqual(p.problems, []); await p.close();
@@ -174,15 +176,76 @@ test('the theme choice is applied and remembered', async () => {
   await p.close();
 });
 
+test('the tour points and waits; only the visitor opens things', async () => {
+  const p = await open(); await enter(p); await p.mouse.move(5, 400);
+  assert.equal(await p.$('html.touring'), null);
+  await p.waitForSelector('html.touring', { timeout: 6000 }); await wait(4500);
+  assert.deepEqual(await openWins(p), [], 'nothing opens by itself');
+  const ids = ['why', 'desktop', 'names', 'process', 'icons', 'casper', 'install'];
+  for (const [i, id] of ids.entries()) {
+    await p.waitForSelector('.paw-guide.on', { timeout: 6000 }); await wait(950);
+    const off = await p.evaluate((id) => { const a = document.querySelector('.paw-guide').getBoundingClientRect(), b = document.querySelector(`.dock [data-open="${id}"]`).getBoundingClientRect(); return [a.x + a.width / 2 - b.x - b.width / 2, b.y - a.bottom]; }, id);
+    assert.ok(Math.abs(off[0]) < 12 && Math.abs(off[1]) < 45, `${id} ${off}`);
+    await p.click(`.dock [data-open="${id}"]`); await wait(500); await p.mouse.move(5, 400);
+    assert.deepEqual(await openWins(p), [id]); assert.equal((await p.$$('.walk .done')).length, i + 1);
+    assert.ok(await p.evaluate(() => { const a = document.querySelector('.guide').getBoundingClientRect(), b = document.querySelector('.win.open').getBoundingClientRect(); return a.left >= 0 && a.right <= b.left && b.right <= innerWidth; }), 'card beside the window');
+  }
+  await p.waitForSelector('.paw-guide.on', { timeout: 6000 }); await p.click('#lap'); await wait(400);
+  assert.equal((await p.$$('.walk .done')).length, 8); await p.click('.guide .quit'); await wait(300);
+  assert.equal(await p.$('html.touring'), null);
+  assert.equal(await p.evaluate(() => localStorage.getItem('omnl-tour')), 'done');
+  await p.click('#tour'); await wait(300); assert.ok(await p.$('html.touring'));
+  await p.keyboard.press('Escape'); await wait(200); await p.keyboard.press('Escape'); assert.equal(await p.$('html.touring'), null);
+  assert.deepEqual(p.problems, []); await p.close();
+});
+
+test('maximised content stays at a comfortable width, in the middle', async () => {
+  const p = await open('#names', { w: 1920, h: 1000 }); await p.click('#names [data-act="max"]'); await wait(300);
+  const b = await p.$eval('#names table', (n) => { const r = n.getBoundingClientRect(); return [r.width, r.x + r.width / 2]; });
+  assert.ok(b[0] <= 1041 && Math.abs(b[1] - 960) < 12, `${b}`); await p.close();
+});
+
+test('the tour stays away on a phone and once you open something yourself', async () => {
+  const a = await open('', { w: 390, h: 844, touch: true });
+  await a.evaluate(() => localStorage.removeItem('omnl-tour'));
+  await enter(a); await wait(4200); assert.equal(await a.$('html.touring'), null); await a.close();
+  const p = await open(); await p.evaluate(() => localStorage.removeItem('omnl-tour'));
+  await enter(p); await p.click('.dock [data-open="names"]'); await wait(4200);
+  assert.equal(await p.$('html.touring'), null); await p.close();
+});
+
+test('every gallery picture follows the theme and has the lens', async () => {
+  const p = await open('#desktop');
+  const f = await p.$$eval('#desktop figure', (n) => n.map((x) => [x.dataset.tab, x.querySelectorAll('.on-light').length > 0, x.querySelectorAll('img.on-dark').length, !!x.querySelector('.lens .glass')]));
+  assert.equal(f.length, 13);
+  assert.match(await p.$eval('[data-tab="stretch"] img', (n) => n.src), /morning-stretch-live/);
+  for (const [tab, light, dark, lens] of f) { assert.ok(lens, tab); if (tab !== 'stretch') assert.ok(light && dark === 1, tab); }
+  await p.close();
+});
+
+test('logos play on hover and rest afterwards', async () => {
+  const p = await open('#names'); const src = () => p.$eval('#names tbody tr:nth-child(2) .logo', (n) => n.getAttribute('src'));
+  assert.equal(await src(), 'images/logos/doorstep.webp');
+  await p.hover('#names tbody tr:nth-child(2)'); await wait(150); assert.equal(await src(), 'images/logos/doorstep-live.webp');
+  await p.mouse.move(2, 400); await wait(150); assert.equal(await src(), 'images/logos/doorstep.webp');
+  const [head, name] = await p.evaluate(() => { const x = (n) => { const r = document.createRange(); r.selectNodeContents(n); return r.getBoundingClientRect().x; }; return [x(document.querySelector('#names thead th')), x(document.querySelector('#names tbody th > div'))]; });
+  assert.ok(Math.abs(head - name) < 4, `${head} ${name}`); await p.close();
+});
+
+test('the Lap Time ring runs, and pauses during the tour', async () => {
+  const p = await open('#names'); const left = () => p.$eval('#lap', (n) => n.title); const a = await left(); await wait(2300); const b = await left();
+  assert.notEqual(a, b); await p.click('#tour'); await wait(200); const c = await left(); await wait(2300); assert.equal(await left(), c); await p.close();
+});
+
 test('drafts step through and the gallery switches', async () => {
   const p = await open('#process'); await wait(400);
-  await p.focus('.scrub'); await p.keyboard.press('Home'); await wait(400);
+  assert.equal((await p.$$('.dots button')).length, 6); await p.click('.dots button:first-child'); await wait(400);
   assert.match(await p.$eval('#process li.on figcaption', (n) => n.textContent), /bare floor/);
-  await p.keyboard.press('End'); await wait(400);
+  await p.click('.dots button:last-child'); await wait(400);
   assert.match(await p.$eval('#process li.on figcaption', (n) => n.textContent), /upscaled/);
   await p.click('.dock [data-open="desktop"]'); await wait(450);
   await p.$$eval('.tabs button', (n) => n.find((b) => b.textContent === 'Window Perch').click());
-  assert.equal(await p.$$eval('#desktop figure', (n) => n.filter((f) => f.offsetParent).length), 2);
+  assert.equal(await p.$$eval('#desktop figure', (n) => n.filter((f) => f.offsetParent).length), 1);
   await p.close();
 });
 
