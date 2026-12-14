@@ -233,15 +233,23 @@ tbody .get { padding-right: 0; font-size: var(--text-sm); white-space: nowrap; }
 .credits a:hover { color: var(--color-accent); }
 
 /* Install: Night Shift's Konsole colours (after Magic UI's Terminal) */
-.term { position: relative; background: var(--color-term); color: var(--color-term-ink); border-radius: var(--radius-card); }
-.term pre { margin: 0; padding: var(--space-lg); padding-right: 5.5rem; white-space: pre-wrap; overflow-wrap: anywhere; }
-code { font-family: var(--font-outlier); font-size: 0.92em; }
-.term code { font-size: var(--text-sm); line-height: 1.75; }
-.term .line { display: block; padding-left: 2ch; text-indent: -2ch; }
-.term .line::before { content: "$ "; color: var(--color-term-prompt); }
+/* Konsole in Night Shift: the suite's own terminal colours, light and dark */
+.term { background: var(--color-term); color: var(--color-term-ink); border: 1px solid var(--color-edge); border-radius: var(--radius-card); overflow: clip; }
+.term pre { margin: 0; padding: var(--space-md) var(--space-lg) var(--space-lg); white-space: pre-wrap; overflow-wrap: anywhere; }
+.term code { font-size: var(--text-sm); line-height: 1.7; }
+.term .line { display: block; }
+.term .line + .line { margin-top: var(--space-xs); }
+.term .user { color: var(--color-term-user); font-weight: 700; }
+.term .path { color: var(--color-term-path); font-weight: 700; }
+.term .user, .term .path, .term .sign { user-select: none; }
+.term .cmd { color: var(--color-term-cmd); }
 .term .todo { visibility: hidden; }
-.copy { position: absolute; top: var(--space-sm); right: var(--space-sm); min-height: 36px; padding: 0 var(--space-sm); border: 1px solid currentColor; border-radius: 8px; background: var(--color-term); color: var(--color-term-prompt); font-size: var(--text-sm); }
-.copy:hover { background: var(--color-term-prompt); color: var(--color-term); }
+.term .cursor::after { content: ""; display: inline-block; width: 0.6em; height: 1.15em; vertical-align: -0.2em; background: currentColor; }
+.konsole { display: flex; align-items: center; gap: var(--space-xs); min-height: 44px; padding: 0 var(--space-xs) 0 var(--space-md); border-bottom: 1px solid var(--color-edge); background: var(--color-paper-3); font-size: var(--text-sm); }
+.konsole .ic { width: 22px; }
+.copy { display: inline-flex; align-items: center; gap: var(--space-xs); min-height: 36px; margin-left: auto; padding: 0 var(--space-sm); border: 0; border-radius: 8px; background: none; color: inherit; font-size: var(--text-sm); font-weight: 600; }
+.copy svg { width: 18px; height: 18px; }
+.copy:hover { background: var(--color-edge); }
 .copy:active { opacity: 0.8; }
 
 /* ---------- Dock (after Magic UI's Dock) ---------- */
@@ -251,6 +259,7 @@ code { font-family: var(--font-outlier); font-size: 0.92em; }
 .dock li { position: relative; }
 .dock li { transform-origin: 50% 100%; }
 .dock .apart { margin-left: var(--space-xs); padding-left: var(--space-sm); border-left: 1px solid var(--color-edge); }
+.dock .launch { margin-right: var(--space-xs); padding-right: var(--space-sm); border-right: 1px solid var(--color-edge); }
 .dock .phone { display: none; }
 .dock button, .dock a { position: relative; display: grid; justify-items: center; gap: var(--space-3xs); width: 62px; padding: 0; border: 0; border-radius: 12px; background: none; color: var(--color-ink); font-size: var(--text-xs); text-decoration: none; }
 .dock .ic { width: 44px; transform-origin: 50% 100%; }
@@ -266,6 +275,36 @@ code { font-family: var(--font-outlier); font-size: 0.92em; }
 .lap-cat svg { width: 100%; height: 100%; overflow: visible; }
 .js .toast { display: block; position: fixed; z-index: var(--z-toast); left: 16px; bottom: 16px; width: max-content; max-width: 300px; padding: var(--space-sm) var(--space-md); border-radius: var(--radius-card); background: var(--color-ink); color: var(--color-paper); font-size: var(--text-sm); opacity: 0; visibility: hidden; transition: opacity var(--dur-short) var(--ease-out); }
 .js .toast.on { opacity: 1; visibility: visible; }
+
+/* ---------- Treat Drawer: the suite's launcher, with this page's windows and parts in it ---------- */
+.drawer { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: var(--space-md) var(--space-lg); border: 0; background: color-mix(in srgb, var(--color-paper-3) 90%, transparent); color: var(--color-ink); }
+.drawer::backdrop { background: none; }
+/* Only the wallpaper shows behind the drawer */
+body:has(.drawer[open]) :is(.panel, .dock, .win, .guide, .paw-guide, .lap-cat, .clock) { opacity: 0; }
+.drawer[open] { display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) auto; gap: var(--space-lg) var(--space-xl); animation: drawer-open var(--dur-short) var(--ease-out); }
+@keyframes drawer-open { from { opacity: 0; transform: scale(1.02); } }
+.drawer .find { grid-column: 1 / -1; justify-self: center; display: flex; align-items: center; gap: var(--space-sm); width: min(440px, 100%); height: 48px; padding: 0 var(--space-lg); border: 1.5px solid var(--color-accent); border-radius: var(--radius-pill); background: var(--color-paper-2); }
+.drawer .find svg { width: 20px; height: 20px; flex: none; }
+.drawer input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: 0; background: none; color: inherit; font: inherit; font-size: var(--text-lg); }
+.drawer input::placeholder { color: var(--color-muted); opacity: 1; }
+.drawer input::-webkit-search-cancel-button { display: none; }
+.apps { display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); grid-auto-rows: max-content; gap: var(--space-lg) var(--space-sm); margin: 0; padding: var(--space-2xs); overflow-y: auto; list-style: none; }
+.apps :is(a, button) { display: grid; justify-items: center; gap: var(--space-xs); width: 100%; min-height: 116px; padding: var(--space-sm) var(--space-2xs); border: 1px solid transparent; border-radius: 8px; background: none; color: inherit; font-size: var(--text-sm); text-align: center; text-decoration: none; align-content: start; }
+.apps :is(a, button):hover { background: color-mix(in srgb, var(--color-accent) 14%, transparent); }
+.apps .on :is(a, button) { background: color-mix(in srgb, var(--color-accent) 26%, transparent); border-color: var(--color-accent); }
+.apps :is(a, button):active { opacity: 0.7; }
+.apps .ic, .apps img { width: 64px; height: 64px; }
+.apps img { border-radius: 13px; }
+.drawer .none { margin: var(--space-xl) 0; text-align: center; color: var(--color-ink-2); }
+.drawer .main { display: grid; grid-template-rows: minmax(0, 1fr); min-height: 0; }
+.rail { display: grid; align-content: start; gap: var(--space-xs); }
+.rail button, .session button { display: flex; align-items: center; gap: var(--space-sm); min-width: 44px; height: 44px; padding: 0 11px; border: 1px solid transparent; border-radius: 8px; background: none; color: inherit; font-size: var(--text-sm); }
+.rail svg, .session svg { width: 22px; height: 22px; flex: none; }
+.rail button:hover, .session button:hover { background: color-mix(in srgb, var(--color-accent) 14%, transparent); }
+.rail button:active, .session button:active { opacity: 0.7; }
+.rail [aria-pressed="true"] { background: color-mix(in srgb, var(--color-accent) 26%, transparent); border-color: var(--color-accent); }
+.rail:not(.wide) .word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.session { grid-column: 1 / -1; display: flex; justify-content: center; gap: var(--space-sm); }
 
 /* ---------- The tour: a soft white veil, and a cloudy paw that taps what to press next ---------- */
 .veil, .paw-guide, .guide { display: none; }
@@ -347,7 +386,7 @@ code { font-family: var(--font-outlier); font-size: 0.92em; }
   .js.in-desk .dock { left: 0; right: 0; bottom: 0; translate: none; padding: 0 var(--space-sm) var(--space-md); }
   .dock ul { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-md) 0; padding: var(--space-md) var(--space-xs); }
   .dock button, .dock a { width: 100%; }
-  .dock .apart { margin: 0; padding: 0; border: 0; }
+  .dock .apart, .dock .launch { margin: 0; padding: 0; border: 0; }
   .js .gallery { grid-template-columns: minmax(0, 1fr); }
   .js .gallery figure { grid-area: 2 / 1; }
   .tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -361,8 +400,15 @@ code { font-family: var(--font-outlier); font-size: 0.92em; }
   .get { margin-top: var(--space-xs); }
   .get a { width: 44px; height: 44px; }
   .why-body { grid-template-columns: minmax(0, 1fr); }
+  .drawer { padding: var(--space-md) var(--space-sm); }
+  .drawer input { font-size: 1.0625rem; }
+  .drawer[open] { grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 1fr); gap: var(--space-md); }
+  .rail { grid-row: 2; grid-auto-flow: column; justify-content: center; }
+  .rail .names { display: none; }
+  .drawer .main { grid-row: 3; }
+  .apps { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: var(--space-sm) var(--space-2xs); }
   .refs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 22rem) { .panel { gap: var(--space-xs); padding-inline: var(--space-sm); } .panel .wordmark { font-size: var(--text-sm); } }
 @media (max-height: 34rem) and (min-width: 48.01rem) { .js .win-body { padding: var(--space-lg); } }
-@media (prefers-reduced-motion: reduce) { .paw-guide svg, .touring .dock li.here .ic, .walk g { animation: none !important; } .in-desk .hero .scene { transform: none; } .door-cat .tail, .nap-cat i { animation: none; } .nap-cat b { animation: none; opacity: 0; } .nap-cat b:first-of-type { opacity: 0.6; } }
+@media (prefers-reduced-motion: reduce) { .drawer[open] { animation: none; } .paw-guide svg, .touring .dock li.here .ic, .walk g { animation: none !important; } .in-desk .hero .scene { transform: none; } .door-cat .tail, .nap-cat i { animation: none; } .nap-cat b { animation: none; opacity: 0; } .nap-cat b:first-of-type { opacity: 0.6; } }

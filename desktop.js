@@ -144,7 +144,7 @@ document.addEventListener("click", (e) => {
 const tidy = () => { if (location.href.includes("#")) history.replaceState(null, "", location.pathname + location.search); };
 addEventListener("hashchange", () => { const id = location.hash.slice(1); if (id) { route(id); tidy(); } });
 addEventListener("keydown", (e) => {
-  if (e.key !== "Escape" || !$(".catnap").hidden) return;
+  if (e.key !== "Escape" || !$(".catnap").hidden || $(".drawer").open) return;
   if (tour.on()) return tour.end();
   if (!$(".lap-cat").hidden) lap.leave(); else if (order.length) shut(order.at(-1));
 });
@@ -423,7 +423,7 @@ const lap = (() => {
   const show = () => { const left = EVERY - spent; arc.style.strokeDashoffset = 100 - 100 * spent / EVERY; $("#lap").title = `Next break in ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`; };
   const tick = () => {
     if (phase) { spent = 0; return show(); }
-    if (document.hidden || !root.classList.contains("in-desk") || root.classList.contains("touring") || !$(".catnap").hidden) return;
+    if (document.hidden || !root.classList.contains("in-desk") || root.classList.contains("touring") || !$(".catnap").hidden || $(".drawer").open) return;
     spent = Math.min(EVERY, spent + 1); show(); if (spent === EVERY) come();
   };
   show(); setInterval(tick, 1000);
@@ -435,7 +435,7 @@ const lap = (() => {
 const catnap = (() => {
   const n = $(".catnap"), IDLE = 90000; let t = 0, since = 0;
   const arm = () => { clearTimeout(t); t = setTimeout(() => { if (root.classList.contains("in-desk") && !document.hidden) sleep(); else arm(); }, IDLE); };
-  const sleep = () => { since = performance.now(); n.hidden = false; };
+  const sleep = () => { drawer.shut(); since = performance.now(); n.hidden = false; };
   // A moment's grace, so the click that starts it doesn't also end it
   const wake = (e) => { arm(); if (n.hidden || performance.now() - since < 500) return; if (e.type === "keydown") { e.preventDefault(); e.stopPropagation(); } n.hidden = true; };
   for (const ev of ["pointermove", "pointerdown", "keydown", "wheel"]) addEventListener(ev, wake, { capture: true, passive: ev === "wheel" });
@@ -487,32 +487,109 @@ const showTab = (() => {
     t = setInterval(() => { show(++k); if (k === li.length - 1) clearInterval(t); }, 1300);
   }, { once: true });
 }
+// Show a part: live on the page where it can be, as a picture otherwise
+function see(what) {
+  const [to, tab] = what.split(":");
+  if (to === "door") goDoor(); else if (to === "catnap") catnap(); else if (to === "lap") lap.come(); else if (to === "drawer") drawer.open();
+  else if (to === "tag") { const t = $(".tag"); if (t.offsetParent) t.animate([{}, { background: "var(--color-accent)", color: "var(--color-accent-ink)", transform: "scale(1.25)" }, {}], { duration: 1100, easing: "ease-in-out" }); else say("Name Tag shows the front window's icon and name in the panel."); }
+  else { if (tab) showTab(tab); openWin(to); }
+}
 // Parts: a name with something to show becomes a button
 for (const s of $$("[data-see]")) {
-  const b = el("button", { type: "button", className: "see", textContent: s.textContent, title: "See it" }); b.dataset.see = s.dataset.see; s.replaceWith(b);
-  b.addEventListener("click", () => {
-    const [to, tab] = b.dataset.see.split(":");
-    if (to === "door") goDoor(); else if (to === "catnap") catnap(); else if (to === "lap") lap.come(); else if (to === "tag") { const t = $(".tag"); if (t.offsetParent) t.animate([{}, { background: "var(--color-accent)", color: "var(--color-accent-ink)", transform: "scale(1.25)" }, {}], { duration: 1100, easing: "ease-in-out" }); else say("Name Tag shows the front window's icon and name in the panel."); } else { if (tab) showTab(tab); openWin(to); }
-  });
+  const b = el("button", { type: "button", className: "see", textContent: s.textContent, title: "See it", onclick: () => see(b.dataset.see) }); b.dataset.see = s.dataset.see; s.replaceWith(b);
 }
+// Treat Drawer: type to search, arrows to move, Enter to open. Lock and Log out do what they say: Catnap and Doorstep
+const drawer = (() => {
+  const line = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const store = (name) => $$("#names tbody tr").find((t) => $(".see", t)?.textContent === name);
+  const logo = (name) => $(".logo", store(name)).getAttribute("src");
+  const APPS = [
+    ...[...wins.values()].map((w) => ({ name: $(".name", dockBtn(w.id)).textContent, more: `${w.dataset.title} ${$("h2", w).textContent}`, kind: "page", ic: $(".ic", dockBtn(w.id)).style.cssText, go: () => openWin(w.id) })),
+    ...["Doorstep:door", "Catnap:catnap", "Lap Time:lap", "Sunbeam:desktop:live", "Morning Stretch:desktop:stretch", "Tabby & Tweed:desktop:colours", "Window Perch:desktop:perch", "Laser Pointer:desktop:laser", "Night Shift:desktop:shift", "Name Tag:desktop:tag", "Whiskers:desktop:whiskers"]
+      .map((t) => { const i = t.indexOf(":"), name = t.slice(0, i); return { name, more: $("small", store(name)).textContent, kind: "suite", img: logo(name), go: () => see(t.slice(i + 1)) }; }),
+    { name: "Konsole", more: "Night Shift terminal colours", kind: "suite", img: "images/logos/night-shift-konsole.webp", go: () => see("desktop:konsole") },
+    { name: "KDE Store", more: "download get", kind: "web", ic: "--l: url(images/icons/light/plasmadiscover.svg); --d: url(images/icons/dark/plasmadiscover.svg)", href: "https://store.kde.org/u/techonerd" },
+    { name: "GitHub", more: "source code", kind: "web", ic: "--l: url(images/icons/light/folder-git.svg); --d: url(images/icons/dark/folder-git.svg)", href: "https://github.com/one-man-nine-lives/one-man-nine-lives" },
+  ].sort((a, b) => a.name.localeCompare(b.name));
+  const KINDS = [["all", "All applications", '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>'], ["page", "This page", '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9.5h18"/>'], ["suite", "The suite", '<path d="M12 3l9 4.5-9 4.5-9-4.5zM3 12l9 4.5 9-4.5M3 16.5L12 21l9-4.5"/>'], ["web", "Links", '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5.5 5 12.5 0 18M12 3c-5 5.5-5 12.5 0 18"/>']];
+  const input = el("input", { type: "search", placeholder: "Howdy! Type to start searching…", autocomplete: "off", spellcheck: false }); input.setAttribute("aria-label", "Search Treat Drawer");
+  const list = el("ul", { className: "apps" }), none = el("p", { className: "none", hidden: true }), far = el("p", { className: "visually-hidden" }); far.setAttribute("role", "status");
+  const find = el("label", { className: "find" }); find.innerHTML = line('<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/>'); find.append(input);
+  const rail = el("div", { className: "rail" }); rail.setAttribute("role", "group"); rail.setAttribute("aria-label", "Categories");
+  const iconed = (d, word, onclick) => { const b = el("button", { type: "button", title: word, onclick }); b.innerHTML = line(d); b.append(el("span", { className: "word", textContent: word })); return b; };
+  let kind = "all", at = 0, shown = [];
+  for (const a of APPS) {
+    const pic = a.img ? el("img", { src: a.img, width: 64, height: 64, alt: "", loading: "lazy" }) : el("span", { className: "ic" }); if (a.ic) pic.style.cssText = a.ic;
+    const b = a.href ? el("a", { href: a.href }) : el("button", { type: "button" }); b.append(pic, a.name);
+    b.addEventListener("click", () => { shut(); a.go?.(); }); b.addEventListener("focus", () => mark(shown.indexOf(a), false));
+    a.li = el("li", {}, b); list.append(a.li);
+  }
+  const mark = (i, focus = true) => { at = i; shown.forEach((a, k) => a.li.classList.toggle("on", k === i)); if (focus) shown[i]?.li.firstChild.focus(); };
+  function draw() {
+    const q = input.value.trim().toLowerCase(), hit = (a) => (q ? `${a.name} ${a.more}`.toLowerCase().includes(q) : kind === "all" || a.kind === kind);
+    shown = APPS.filter(hit); if (q) shown.sort((a, b) => b.name.toLowerCase().startsWith(q) - a.name.toLowerCase().startsWith(q));
+    APPS.forEach((a) => { a.li.hidden = !shown.includes(a); a.li.classList.remove("on"); }); list.append(...shown.map((a) => a.li));
+    none.hidden = shown.length > 0; none.textContent = `No “${input.value.trim()}” in this drawer.`; far.textContent = q ? `${shown.length} found` : "";
+    $$("[data-kind]", rail).forEach((b) => b.setAttribute("aria-pressed", !q && b.dataset.kind === kind)); list.scrollTop = 0; mark(0, false);
+  }
+  const names = iconed('<path d="M4 7h16M4 12h16M4 17h16"/>', "Show category names", () => { const on = rail.classList.toggle("wide"); names.setAttribute("aria-expanded", on); names.title = $(".word", names).textContent = on ? "Hide category names" : "Show category names"; }); names.className = "names"; names.setAttribute("aria-expanded", false);
+  rail.append(names, ...KINDS.map(([id, word, d]) => { const b = iconed(d, word, () => { kind = id; input.value = ""; draw(); }); b.dataset.kind = id; return b; }));
+  const session = el("div", { className: "session" },
+    iconed('<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>', "Lock", () => { shut(); catnap(); }),
+    iconed('<path d="M14 4H6v16h8M10.5 12H21M17.5 8.5L21 12l-3.5 3.5"/>', "Log out", () => { shut(); goDoor(); }),
+    iconed('<path d="M6 6l12 12M18 6L6 18"/>', "Close", () => shut()));
+  const box = el("dialog", { className: "drawer" }, find, el("div", { className: "main" }, list, none), rail, session, far); box.setAttribute("aria-label", "Treat Drawer");
+  document.body.append(box);
+  function shut() { if (box.open) box.close(); }
+  function open() {
+    if (box.open) return; if (!root.classList.contains("in-desk")) goDesk();
+    input.value = ""; kind = "all"; draw(); box.showModal(); input.focus(); box.dispatchEvent(new Event("shown"));
+  }
+  input.addEventListener("input", draw);
+  box.addEventListener("click", (e) => { if (e.target === box || e.target === list) shut(); });
+  box.addEventListener("keydown", (e) => {
+    const typing = e.target === input, app = list.contains(e.target);
+    if (e.key === "Escape") { if (input.value) { e.preventDefault(); input.value = ""; draw(); input.focus(); } return; }
+    if (typing && e.key === "Enter" && !e.isComposing) { e.preventDefault(); shown[at]?.li.firstChild.click(); return; }
+    if (app && e.key.length === 1 && e.key !== " " && !e.ctrlKey && !e.metaKey && !e.altKey) { input.focus(); return; }   // the letter lands in the search field
+    if (app && e.key === "Backspace") { input.focus(); return; }
+    if (!app && !(typing && e.key === "ArrowDown")) return;
+    const cols = shown.filter((a) => a.li.offsetTop === shown[0]?.li.offsetTop).length, n = shown.length;
+    if (typing) { e.preventDefault(); if (n) mark(0); return; }
+    const to = { ArrowLeft: at - 1, ArrowRight: at + 1, ArrowUp: at - cols, ArrowDown: at + cols, Home: 0, End: n - 1 }[e.key];
+    if (to === undefined) return;
+    e.preventDefault(); if (e.key === "ArrowUp" && to < 0) { input.focus(); mark(0, false); } else mark(clamp(to, 0, n - 1));
+  });
+  $("#drawer").addEventListener("click", open);
+  return { open, shut, box };
+})();
 // Install: the commands type themselves once, and copy in one click
 {
   const code = $(".term code"), text = code.textContent;
-  const lines = text.split("\n").map((t) => { const done = el("span"), todo = el("span", { className: "todo", textContent: t }); return { t, done, todo, node: el("span", { className: "line" }, done, todo) }; });
+  const lines = text.split("\n").map((t) => {
+    const done = el("span"), todo = el("span", { className: "todo", textContent: t });
+    const prompt = [el("span", { className: "user", textContent: "cat@sofa" }), el("span", { className: "sign", textContent: ":" }), el("span", { className: "path", textContent: "~" }), el("span", { className: "sign", textContent: "$ " })];
+    const node = el("span", { className: "line" }, ...prompt, done, todo); prompt.forEach((p) => p.setAttribute("aria-hidden", "true"));
+    return { t, done, todo, node };
+  });
+  // Commands and their options in cyan, as the shell colours them
+  const paint = (t) => { let first = true; return t.split(/(\s+)/).map((w) => { if (!w.trim()) return w; const cmd = first || w[0] === "-"; first = w === "&&"; return cmd ? el("span", { className: "cmd", textContent: w }) : w; }); };
   code.replaceChildren(...lines.map((l) => l.node));
   const type = () => {
     const total = lines.reduce((n, l) => n + l.t.length, 0); let n = 0;
-    const put = () => { let left = n; for (const l of lines) { const k = clamp(left, 0, l.t.length); l.done.textContent = l.t.slice(0, k); l.todo.textContent = l.t.slice(k); left -= k; } };
+    const put = () => { let left = n, now = lines[0]; for (const l of lines) { const k = clamp(left, 0, l.t.length); if (left > 0) now = l; l.done.replaceChildren(...paint(l.t.slice(0, k))); l.todo.textContent = l.t.slice(k); left -= k; } lines.forEach((l) => l.done.classList.toggle("cursor", l === now)); };
     if (still.matches) { n = total; return put(); }
     const t = setInterval(() => { n += 3; put(); if (n >= total) clearInterval(t); }, 24);
   };
   wins.get("install").addEventListener("shown", type, { once: true });
-  const copy = el("button", { type: "button", className: "copy", textContent: "Copy" });
+  const word = el("span", { textContent: "Copy" }), copy = el("button", { type: "button", className: "copy" });
+  copy.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M8 8h11v13H8zM5 16V3h11"/></svg>'; copy.append(word);
   copy.addEventListener("click", async () => {
-    try { await navigator.clipboard.writeText(text); copy.textContent = "Copied"; } catch { getSelection().selectAllChildren(code); copy.textContent = "Press Ctrl+C"; }
-    setTimeout(() => { copy.textContent = "Copy"; }, 1800);
+    try { await navigator.clipboard.writeText(text); word.textContent = "Copied"; } catch { getSelection().selectAllChildren(code); word.textContent = "Press Ctrl+C"; }
+    setTimeout(() => { word.textContent = "Copy"; }, 1800);
   });
-  $(".term").append(copy);
+  const ic = el("span", { className: "ic" }); ic.style.cssText = $(".ic", dockBtn("install")).style.cssText; ic.setAttribute("aria-hidden", "true");
+  $(".term").prepend(el("div", { className: "konsole" }, ic, "Konsole, in Night Shift", copy));
 }
 
 /* ---------- The tour: a cloudy paw taps the next icon, and waits. Only the visitor opens things ---------- */
@@ -525,13 +602,14 @@ const tour = (() => {
     ["icons", "70 drawn icons", "Casper shows up only where a real cat would."],
     ["casper", "Thank you, Casper", "The poses behind every cat on this page."],
     ["install", "Take it home", "Three lines to copy. One command takes it all away again."],
+    ["drawer", "Treat Drawer", "Everything on this page in one drawer. Type to search, Enter to open."],
     ["lap", "Lap Time", "He sits on your work until you take a break. Click him and he leaves."],
   ];
   const wide = matchMedia("(min-width: 63.01rem)"), KEY = "omnl-tour", NS = "http://www.w3.org/2000/svg";
   const seen = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
   const svg = (cls, box, inner) => { const n = document.createElementNS(NS, "svg"); n.setAttribute("class", cls); n.setAttribute("viewBox", box); n.setAttribute("aria-hidden", "true"); n.innerHTML = inner; return n; };
   const PRINT = '<path d="M0 -2.3C1.8 -2.3 2.6 -.8 3.8 .5C5.2 2 4.9 4.6 2.9 4.7C1.8 4.75 1.1 4 0 4C-1.1 4 -1.8 4.75 -2.9 4.7C-4.9 4.6 -5.2 2 -3.8 .5C-2.6 -.8 -1.8 -2.3 0 -2.3Z"/><ellipse cx="-5.3" cy="-2.3" rx="1.35" ry="2" transform="rotate(-24 -5.3 -2.3)"/><ellipse cx="-2.1" cy="-5.5" rx="1.45" ry="2.2" transform="rotate(-7 -2.1 -5.5)"/><ellipse cx="2.1" cy="-5.5" rx="1.45" ry="2.2" transform="rotate(7 2.1 -5.5)"/><ellipse cx="5.3" cy="-2.3" rx="1.35" ry="2" transform="rotate(24 5.3 -2.3)"/>';
-  const walk = svg("walk", "0 0 252 44", STOPS.map((_, i) => `<g transform="translate(${15 + i * 31.7} ${i % 2 ? 32 : 12}) rotate(90) scale(1.45)">${PRINT}</g>`).join(""));
+  const walk = svg("walk", "0 0 252 44", STOPS.map((_, i) => `<g transform="translate(${15 + i * 27.7} ${i % 2 ? 32 : 12}) rotate(90) scale(1.45)">${PRINT}</g>`).join(""));
   // Half a paw made of cloud: one soft white shape with a glow round it, fading out towards the elbow
   const PAW = "M33 0C32 34 34 62 29 86C27 90 23 92 20 97C12 106 9 118 13 129C16 138 25 141 32 138C36 146 46 148 51 142C56 148 66 146 70 138C77 141 86 138 89 129C93 118 90 106 82 97C79 92 75 90 73 86C68 62 70 34 69 0Z";
   const paw = el("div", { className: "paw-guide" }, svg("", "-20 0 142 175", `<defs><filter id="cloud" x="-40%" y="-20%" width="180%" height="140%"><feGaussianBlur stdDeviation="6"/></filter><linearGradient id="fur" x1="0" x2="1"><stop offset="0" stop-color="#E9E6EE"/><stop offset=".3" stop-color="#FFFFFF"/><stop offset=".8" stop-color="#FFFFFF"/><stop offset="1" stop-color="#EEEBF2"/></linearGradient></defs><path d="${PAW}" fill="#FFFFFF" opacity=".85" filter="url(#cloud)"/><path d="${PAW}" fill="url(#fur)"/><path d="M32 138C30 133 30 127 32 121M51 142C50 136 50 130 51 123M70 138C72 133 72 127 70 121" fill="none" stroke="#C9C2D2" stroke-width="2.8" stroke-linecap="round"/>`));
@@ -542,7 +620,7 @@ const tour = (() => {
   document.body.append(el("div", { className: "veil" }), paw, card);
 
   let live = false, wait = 0, goal = "", been = new Set();
-  const button = (id) => (id === "lap" ? $("#lap") : dockBtn(id)), label = (id) => $(".name", button(id)).textContent;
+  const button = (id) => dockBtn(id) || $(`#${id}`), label = (id) => $(".name", button(id)).textContent;
   const left = () => Math.max(24, (innerWidth - 1324) / 2);       // the card keeps one place; windows open beside it
   function aim() {
     const li = button(goal).closest("li"), dock = $(".dock").getBoundingClientRect();
@@ -566,7 +644,7 @@ const tour = (() => {
       order.filter((o) => o !== id).forEach((o) => shut(o, { quiet: true }));
       const a = area(); place(w, left() + 324, a.top + Math.max(12, (a.bottom - a.top - w.offsetHeight) / 2));
     }
-    if (been.size === STOPS.length) { ask.textContent = "That was the whole walk. The desk is yours."; quit.textContent = "Done"; wait = setTimeout(end, 12000); } else if (id === "lap") { const t = () => { if ($(".lap-cat").hidden) point(); else wait = setTimeout(t, 400); }; wait = setTimeout(t, 800); } else wait = setTimeout(point, 3200);
+    if (been.size === STOPS.length) { ask.textContent = "That was the whole walk. The desk is yours."; quit.textContent = "Done"; wait = setTimeout(end, 12000); } else if (!w) { const t = () => { if ($(".lap-cat").hidden && !drawer.box.open) point(); else wait = setTimeout(t, 400); }; wait = setTimeout(t, 800); } else wait = setTimeout(point, 3200);
   }
   function start() {
     clearTimeout(wait); if (!wide.matches) return;
@@ -590,6 +668,7 @@ const tour = (() => {
   quit.addEventListener("click", () => end());
   for (const w of wins.values()) w.addEventListener("shown", () => { if (live) queueMicrotask(() => visit(w.id)); });
   $("#lap").addEventListener("click", () => { if (live && !$(".lap-cat").hidden) visit("lap"); });
+  drawer.box.addEventListener("shown", () => { if (live) visit("drawer"); });
   addEventListener("resize", () => { if (!live) return; card.style.setProperty("--gx", `${left()}px`); if (goal) aim(); });
   wide.addEventListener("change", () => end(false));
   $(".panel nav").prepend(el("button", { type: "button", id: "tour", textContent: "Tour", onclick: start }));

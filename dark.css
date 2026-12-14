@@ -7,6 +7,7 @@
   --color-rule: #303030;
   --color-accent: #E8A256; --color-accent-ink: #141414; --color-focus: #F0B16B;
   --color-shadow: rgb(0 0 0 / 0.30);
+  --color-term: #141414; --color-term-ink: #E6E6E6; --color-term-user: #93D8AE; --color-term-path: #A0BAF0; --color-term-cmd: #5BC2D4;  /* Night Shift Dark for Konsole */
   --color-veil: rgb(255 255 255 / 0.20);
   --color-wall: #41414A; --color-glass: rgb(20 20 20 / 0.82); --color-edge: rgb(230 230 230 / 0.14); --color-idle: rgb(160 160 160 / 0.35);
   --shadow-win: 0 1px 2px var(--color-shadow), 0 24px 60px rgb(0 0 0 / 0.55);

@@ -190,8 +190,9 @@ test('the tour points and waits; only the visitor opens things', async () => {
     assert.deepEqual(await openWins(p), [id]); assert.equal((await p.$$('.walk .done')).length, i + 1);
     assert.ok(await p.evaluate(() => { const a = document.querySelector('.guide').getBoundingClientRect(), b = document.querySelector('.win.open').getBoundingClientRect(); return a.left >= 0 && a.right <= b.left && b.right <= innerWidth; }), 'card beside the window');
   }
+  await p.waitForSelector('.paw-guide.on', { timeout: 6000 }); await p.click('#drawer'); await wait(300); await p.keyboard.press('Escape'); await wait(300); assert.ok(await p.$('html.touring'), 'Esc closes only the drawer');
   await p.waitForSelector('.paw-guide.on', { timeout: 6000 }); await p.click('#lap'); await wait(400);
-  assert.equal((await p.$$('.walk .done')).length, 8); await p.click('.guide .quit'); await wait(300);
+  assert.equal((await p.$$('.walk .done')).length, 9); await p.click('.guide .quit'); await wait(300);
   assert.equal(await p.$('html.touring'), null);
   assert.equal(await p.evaluate(() => localStorage.getItem('omnl-tour')), 'done');
   await p.click('#tour'); await wait(300); assert.ok(await p.$('html.touring'));
@@ -217,10 +218,27 @@ test('the tour stays away on a phone and once you open something yourself', asyn
 test('every gallery picture follows the theme and has the lens', async () => {
   const p = await open('#desktop');
   const f = await p.$$eval('#desktop figure', (n) => n.map((x) => [x.dataset.tab, x.querySelectorAll('.on-light').length > 0, x.querySelectorAll('img.on-dark').length, !!x.querySelector('.lens .glass')]));
-  assert.equal(f.length, 13);
+  assert.equal(f.length, 14);
   assert.match(await p.$eval('[data-tab="stretch"] img', (n) => n.src), /morning-stretch-live/);
   for (const [tab, light, dark, lens] of f) { assert.ok(lens, tab); if (tab !== 'stretch') assert.ok(light && dark === 1, tab); }
   await p.close();
+});
+
+test('Treat Drawer: search, arrows, categories, lock and log out', async () => {
+  const p = await open('#why'); const on = () => p.$eval('.apps .on', (n) => n.textContent), isOpen = () => p.$eval('.drawer', (n) => n.open);
+  const seen = () => p.$$eval('.apps li', (n) => n.filter((x) => x.offsetParent).length);
+  await p.click('#drawer'); await wait(300); assert.ok(await isOpen()); assert.equal(await seen(), 21);
+  await p.keyboard.type('termin'); assert.equal(await on(), 'Konsole');
+  await p.keyboard.press('Enter'); await wait(500); assert.ok(!(await isOpen())); assert.equal((await openWins(p)).at(-1), 'desktop'); assert.ok(await p.$('figure.on[data-tab="konsole"]'));
+  await p.click('#drawer'); await p.keyboard.type('zzz'); assert.equal(await seen(), 0); assert.match(await p.$eval('.none', (n) => n.textContent), /zzz/);
+  await p.keyboard.press('Escape'); assert.ok(await isOpen()); assert.equal(await seen(), 21);
+  await p.keyboard.press('ArrowDown'); const a = await on(); await p.keyboard.press('ArrowRight'); const b = await on(); assert.notEqual(a, b);
+  await p.keyboard.press('ArrowDown'); assert.notEqual(await on(), b); await p.keyboard.type('par'); assert.equal(await p.$eval('.drawer input', (n) => n.value), 'par'); assert.equal(await on(), 'Parts');
+  await p.keyboard.press('Escape'); await p.click('[data-kind="web"]'); assert.equal(await seen(), 2);
+  await p.keyboard.press('Escape'); await wait(100); assert.ok(!(await isOpen())); assert.ok((await openWins(p)).length, 'windows stay');
+  await p.click('#drawer'); await p.click('.session [title="Lock"]'); await wait(200); assert.equal(await p.$eval('.catnap', (n) => n.hidden), false); await wait(1200); await p.keyboard.press('a'); await wait(900);
+  await p.click('#drawer'); await p.click('.session [title="Log out"]'); await wait(300); assert.equal(await p.$('html.in-desk'), null);
+  assert.deepEqual(p.problems, []); await p.close();
 });
 
 test('logos play on hover and rest afterwards', async () => {

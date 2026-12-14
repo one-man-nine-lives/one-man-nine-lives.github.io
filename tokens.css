@@ -20,7 +20,7 @@
   --color-veil: rgb(255 255 255 / 0.55);
   --color-wall: #AE9E8F; --color-glass: rgb(251 243 228 / 0.86); --color-edge: rgb(28 28 28 / 0.14);
   --color-min: #F2C94C; --color-min-hi: #FFD85F; --color-max: #73C694; --color-max-hi: #81DEA6; --color-close: #E5322D; --color-close-hi: #FF4741; --color-idle: rgb(102 102 102 / 0.28); --color-eyes: #1C1C1C;
-  --color-term: #141414; --color-term-ink: #E6E6E6; --color-term-prompt: #F0B35B; --color-star: #E1E4F0; --color-mote: #FFF6E0;
+  --color-term: #F7F7F7; --color-term-ink: #1C1C1C; --color-term-user: #225738; --color-term-path: #22448A; --color-term-cmd: #0F6A80; --color-star: #E1E4F0; --color-mote: #FFF6E0;
   --shadow-win: 0 1px 2px var(--color-shadow), 0 24px 60px rgb(40 24 10 / 0.28);
   --radius-win: 12px;
   --radius-card: 14px; --radius-pill: 999px; --rule-hair: 1px; --shadow-card: 0 1px 2px var(--color-shadow);
