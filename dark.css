@@ -1,0 +1,32 @@
+/* Everything that differs at night. index.html loads this with media="(prefers-color-scheme: dark)";
+   the theme switch changes that media to "all" or "not all". */
+:root {
+  color-scheme: dark;
+  --color-paper: #141414; --color-paper-2: #1C1C1C; --color-paper-3: #242424;
+  --color-ink: #E6E6E6; --color-ink-2: #C8C8C8; --color-muted: #A0A0A0;
+  --color-rule: #303030;
+  --color-accent: #E8A256; --color-accent-ink: #141414; --color-focus: #F0B16B;
+  --color-shadow: rgb(0 0 0 / 0.30);
+  --color-wall: #41414A; --color-glass: rgb(20 20 20 / 0.82); --color-edge: rgb(230 230 230 / 0.14); --color-idle: rgb(160 160 160 / 0.35);
+  --shadow-win: 0 1px 2px var(--color-shadow), 0 24px 60px rgb(0 0 0 / 0.55);
+  --cur: url(images/cursors/default-dark.svg) 4 3, auto; --cur-link: url(images/cursors/pointer-dark.svg) 16 5, pointer;
+  --cur-grab: url(images/cursors/grab-dark.svg) 16 16, grab; --cur-grabbing: url(images/cursors/grabbing-dark.svg) 16 16, grabbing;
+}
+.on-light, img.on-light { display: none; }
+.on-dark { display: inline; }
+img.on-dark { display: block; }
+.ic { background-image: var(--d); }
+.tail { background-image: url(images/casper/dark/tail.svg); }
+.body { background-image: url(images/casper/dark/body.svg); }
+.skull { background-image: url(images/casper/dark/head.svg); }
+.eyes { background-image: url(images/casper/dark/eyes-open.svg); }
+.pupils { background-image: url(images/casper/dark/pupils.svg); }
+.arm { background-image: url(images/casper/dark/arm.svg); }
+.paw.shut { background-image: url(images/casper/dark/paw-closed.svg); }
+.paw.open { background-image: url(images/casper/dark/paw-open.svg); }
+.paw.hold { background-image: url(images/casper/dark/paw-holding-cursor.svg); }
+.b { background-image: url(images/catnap/dark/asleep-body.svg); }
+.t { background-image: url(images/catnap/dark/asleep-tail.svg); }
+.tip { background-image: url(images/catnap/dark/asleep-tail-tip.svg); }
+.h { background-image: url(images/catnap/dark/asleep-head.svg); }
+[data-state="grabbed"] .eyes, [data-state="released"] .eyes { background-image: url(images/casper/dark/eyes-closed.svg); }

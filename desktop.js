@@ -1,0 +1,492 @@
+// The page as a Plasma desktop. Without this file index.html is an ordinary page.
+// Doorstep, Sunbeam Live, Lap Time and Catnap are ported from the suite's QML (GPL-3.0-or-later).
+// Dock, Lens, Terminal and the theme sweep follow Magic UI's components (MIT), rewritten without React.
+const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const root = document.documentElement, still = matchMedia("(prefers-reduced-motion: reduce)"), phone = matchMedia("(max-width: 48rem)");
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+const pointer = { x: innerWidth / 2, y: innerHeight / 2 };
+addEventListener("pointermove", (e) => { pointer.x = e.clientX; pointer.y = e.clientY; }, { passive: true });
+addEventListener("pointerdown", (e) => { pointer.x = e.clientX; pointer.y = e.clientY; }, { passive: true });
+
+/* ---------- Windows ---------- */
+const wins = new Map($$(".win").map((w) => [w.id, w]));
+const dockBtn = (id) => $(`.dock [data-open="${id}"]`);
+let order = [], z = 20;                 // open windows, the front one last
+const HEAD = "M2.6 1 6.4 4.2Q9 3.6 11.6 4.2L15.4 1Q16.4 4.6 16.3 7C17.6 9.2 17.4 17.6 9 17.6 .6 17.6 .4 9.2 1.7 7Q1.6 4.6 2.6 1Z";
+const EYES = { min: "M4.3 10.9H7.7M10.3 10.9H13.7", max: "M4.6 10.9a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0M10.6 10.9a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0-2.8 0", close: "M4.6 9.5 7.4 12.3M7.4 9.5 4.6 12.3M10.6 9.5 13.4 12.3M13.4 9.5 10.6 12.3" };
+const NAMES = { min: "Minimise", max: "Maximise", close: "Close" };
+
+const area = () => { const s = getComputedStyle(root); return { top: parseFloat(s.getPropertyValue("--panel-h")), bottom: innerHeight - parseFloat(s.getPropertyValue("--dock-h")) }; };
+function place(w, x, y) {
+  const a = area(), W = w.offsetWidth;
+  w.pos = { x: clamp(x, 100 - W, innerWidth - 100), y: clamp(y, a.top, Math.max(a.top, a.bottom - 40)) };
+  if (w.classList.contains("max")) return;
+  w.style.setProperty("--x", `${w.pos.x}px`); w.style.setProperty("--y", `${w.pos.y}px`);
+}
+function settle(w) {                    // first position: its own spot, nudged off a window already there
+  const a = area(), other = order.map((id) => wins.get(id)).find((o) => o !== w && o.pos);
+  const x = clamp((innerWidth - w.offsetWidth) * w.dataset.x, 16, Math.max(16, innerWidth - w.offsetWidth - 16));
+  const y = a.top + Math.max(12, (a.bottom - a.top - w.offsetHeight) / 2);
+  const close = other && Math.abs(other.pos.x - x) < 60 && Math.abs(other.pos.y - y) < 40;
+  place(w, close ? x - 60 : x, y);
+}
+function front(id, focus = true) {
+  order = [...order.filter((o) => o !== id), id];
+  wins.forEach((w) => w.classList.toggle("front", w.id === id));
+  const w = wins.get(id); w.style.zIndex = ++z;
+  $(".tag").textContent = w.dataset.title;
+  if (focus) $(".win-body", w).focus({ preventScroll: true });
+}
+const motion = (w, frames, ms) => (still.matches || phone.matches ? Promise.resolve() : w.animate(frames, { duration: ms, easing: "cubic-bezier(0.16, 1, 0.3, 1)" }).finished.catch(() => {}));
+const at = (w, extra = "") => `translate(${w.style.getPropertyValue("--x") || 0}, ${w.style.getPropertyValue("--y") || 0}) ${extra}`;
+function toDock(w) {
+  const d = dockBtn(w.id).getBoundingClientRect(), r = w.getBoundingClientRect();
+  return `translate(${d.x + d.width / 2 - r.width / 2}px, ${d.y + d.height / 2 - r.height / 2}px) scale(0.06)`;
+}
+function openWin(id, { focus = true } = {}) {
+  const w = wins.get(id); if (!w) return;
+  if (!root.classList.contains("in-desk")) goDesk();
+  if (!order.includes(id)) {
+    const limit = phone.matches ? 1 : 2;
+    while (order.length >= limit) shut(order[0], { quiet: true });
+    const was = w.min; w.min = false;
+    w.getAnimations().forEach((a) => a.cancel());
+    w.classList.add("open");
+    if (!w.pos) settle(w); else place(w, w.pos.x, w.pos.y);
+    motion(w, was ? [{ transform: toDock(w), opacity: 0 }, {}] : [{ transform: at(w, "translateY(14px) scale(0.97)"), opacity: 0 }, {}], 320);
+    dockBtn(id).setAttribute("aria-expanded", "true");
+    w.dispatchEvent(new Event("shown"));
+  }
+  front(id, focus);
+  history.replaceState(null, "", `#${id}`);
+}
+function shut(id, { min = false, quiet = false } = {}) {
+  const w = wins.get(id); if (!order.includes(id)) return;
+  const hadFocus = w.contains(document.activeElement);
+  order = order.filter((o) => o !== id);
+  dockBtn(id).setAttribute("aria-expanded", "false");
+  w.min = min;
+  const end = min ? toDock(w) : null;
+  motion(w, [{}, min ? { transform: end, opacity: 0 } : { opacity: 0 }], min ? 280 : 120).then(() => {
+    if (order.includes(id)) return;     // opened again meanwhile
+    w.classList.remove("open"); if (!min) { w.classList.remove("max"); w.pos = null; }
+  });
+  if (quiet) return;
+  if (order.length) { front(order.at(-1), hadFocus); history.replaceState(null, "", `#${order.at(-1)}`); }
+  else { $(".tag").textContent = ""; history.replaceState(null, "", location.pathname); if (hadFocus) dockBtn(id).focus(); }
+}
+function toggleMax(w) {
+  if (phone.matches) return;
+  const on = w.classList.toggle("max");
+  $('[data-act="max"]', w).setAttribute("aria-pressed", on);
+  if (on) { w.style.setProperty("--x", "0px"); w.style.setProperty("--y", `${area().top}px`); } else place(w, w.pos.x, w.pos.y);
+}
+
+for (const w of wins.values()) {
+  const bar = el("div", { className: "bar" }, el("b", { textContent: w.dataset.title }));
+  for (const act of ["min", "max", "close"]) {
+    const b = el("button", { type: "button", className: "perch", title: NAMES[act] });
+    b.dataset.act = act; b.setAttribute("aria-label", `${NAMES[act]} ${w.dataset.title}`);
+    b.innerHTML = `<svg viewBox="0 0 18 18" aria-hidden="true"><path fill="currentColor" d="${HEAD}"/><path class="eye" fill="none" stroke-width="1.3" stroke-linecap="round" d="${EYES[act]}"/></svg>`;
+    bar.append(b);
+  }
+  w.prepend(bar);
+  const h = $("h2", w); h.id = `${w.id}-title`;
+  w.setAttribute("role", "dialog"); w.setAttribute("aria-labelledby", h.id);
+  $(".win-body", w).tabIndex = 0;
+  w.addEventListener("pointerdown", () => { if (order.at(-1) !== w.id && order.includes(w.id)) front(w.id, false); }, true);
+  bar.addEventListener("click", (e) => {
+    const act = e.target.closest("[data-act]")?.dataset.act;
+    if (act === "max") toggleMax(w); else if (act) shut(w.id, { min: act === "min" });
+  });
+  bar.addEventListener("dblclick", (e) => { if (!e.target.closest("button")) toggleMax(w); });
+  bar.addEventListener("pointerdown", (e) => {
+    if (e.button || phone.matches || w.classList.contains("max") || e.target.closest("button")) return;
+    const dx = e.clientX - w.pos.x, dy = e.clientY - w.pos.y;
+    bar.setPointerCapture(e.pointerId); bar.classList.add("held");
+    const move = (m) => place(w, m.clientX - dx, m.clientY - dy);
+    const up = () => { bar.classList.remove("held"); bar.removeEventListener("pointermove", move); };
+    bar.addEventListener("pointermove", move);
+    bar.addEventListener("pointerup", up, { once: true }); bar.addEventListener("pointercancel", up, { once: true });
+  });
+}
+addEventListener("resize", () => order.forEach((id) => { const w = wins.get(id); if (w.pos) place(w, w.pos.x, w.pos.y); }));
+
+/* ---------- Door and desk ---------- */
+function goDesk() { root.classList.add("in-desk"); }
+function goDoor() {
+  order.slice().forEach((id) => shut(id, { quiet: true }));
+  $(".tag").textContent = "";
+  root.classList.remove("in-desk");
+  history.replaceState(null, "", location.pathname); $("#enter").focus({ preventScroll: true });
+}
+function route(id) {
+  if (id === "top") goDoor();
+  else if (wins.has(id)) openWin(id);
+}
+$("#enter").addEventListener("click", (e) => {
+  e.preventDefault(); goDesk();
+  // A phone shows its home screen first; a desk greets you with one window
+  if (!phone.matches) setTimeout(() => openWin("why"), still.matches ? 0 : 420); else dockBtn("why").focus({ preventScroll: true });
+});
+document.addEventListener("click", (e) => {
+  const a = e.target.closest('a[href^="#"]');
+  if (a && !e.defaultPrevented) { e.preventDefault(); route(a.hash.slice(1)); }
+  const o = e.target.closest("[data-open]");
+  if (o) { const id = o.dataset.open; if (order.at(-1) === id) shut(id, { min: true }); else openWin(id); }
+});
+addEventListener("hashchange", () => route(location.hash.slice(1)));
+addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || !$(".catnap").hidden) return;
+  if (!$(".lap-cat").hidden) lap.leave(); else if (order.length) shut(order.at(-1));
+});
+
+/* ---------- Dock: icons swell under the pointer ---------- */
+{
+  const dock = $(".dock ul"), items = $$("li", dock), REACH = 130, GROW = 0.42;
+  const icons = items.map((li) => $(".ic", li));
+  let want = items.map(() => 0), have = items.map(() => 0), raf = 0, mids = [];
+  const tick = () => {
+    let moving = false;
+    have = have.map((h, i) => { const n = h + (want[i] - h) * 0.22; if (Math.abs(want[i] - n) > 0.002) { moving = true; return n; } return want[i]; });
+    const extra = have.map((h) => h * 44 * GROW), total = extra.reduce((a, b) => a + b, 0);
+    let run = -total / 2;
+    items.forEach((li, i) => {
+      li.style.transform = total ? `translateX(${run + extra[i] / 2}px)` : "";
+      icons[i].style.transform = have[i] ? `scale(${1 + have[i] * GROW})` : "";
+      run += extra[i];
+    });
+    dock.style.setProperty("--grow", 1 + total / dock.offsetWidth);
+    raf = moving ? requestAnimationFrame(tick) : 0;
+  };
+  const go = () => { raf ||= requestAnimationFrame(tick); };
+  dock.addEventListener("pointerenter", () => { const x = dock.getBoundingClientRect().x; mids = items.map((li) => x + li.offsetLeft + li.offsetWidth / 2 - dock.offsetLeft); });
+  dock.addEventListener("pointermove", (e) => {
+    if (e.pointerType === "touch" || phone.matches || still.matches) return;
+    want = mids.map((m) => Math.max(0, 1 - Math.abs(e.clientX - m) / REACH)); go();
+  });
+  dock.addEventListener("pointerleave", () => { want = want.map(() => 0); go(); });
+}
+
+/* ---------- Theme: the new one sweeps out from the switch ---------- */
+{
+  const sw = $(".switch"), dark = $("#dark");
+  const store = (v) => { try { v ? localStorage.setItem("omnl-theme", v) : localStorage.removeItem("omnl-theme"); } catch {} };
+  let pick = "system"; try { pick = localStorage.getItem("omnl-theme") || "system"; } catch {}
+  ($(`input[value="${pick}"]`, sw) || $("input", sw)).checked = true;
+  sw.hidden = false;
+  sw.addEventListener("change", async (e) => {
+    const v = e.target.value;
+    const apply = () => { dark.media = v === "dark" ? "all" : v === "light" ? "not all" : "(prefers-color-scheme: dark)"; };
+    store(v === "system" ? "" : v);
+    const before = matchMedia(dark.media).matches, after = v === "dark" || (v === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+    if (before === after || !document.startViewTransition || still.matches) return apply();
+    const r = e.target.closest("label").getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2;
+    const R = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    try {
+      await document.startViewTransition(apply).ready;
+      root.animate({ clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${R}px at ${x}px ${y}px)`] }, { duration: 650, easing: "ease-in-out", pseudoElement: "::view-transition-new(root)" });
+    } catch {}
+  });
+}
+
+/* ---------- Clock ---------- */
+{
+  const time = new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit" }), date = new Intl.DateTimeFormat(undefined, { weekday: "short", day: "numeric", month: "short" });
+  const tick = () => { const now = new Date(); $$(".now").forEach((n) => { n.textContent = time.format(now); }); $$(".date").forEach((n) => { n.textContent = date.format(now); }); };
+  tick(); setInterval(tick, 5000); $(".clock").hidden = false;
+}
+
+const say = (t) => { const n = $(".toast"); n.textContent = t; n.classList.add("on"); clearTimeout(say.t); say.t = setTimeout(() => n.classList.remove("on"), 5200); };
+
+/* ---------- Lo-fi music: the speaker. Put a track's path in TRACK and it works ---------- */
+{
+  const TRACK = "", b = $("#music"); let audio;
+  b.hidden = false;
+  b.addEventListener("click", async () => {
+    if (!TRACK) return say("Lo-fi music is coming soon.");
+    audio ||= Object.assign(new Audio(TRACK), { loop: true, volume: 0.4 });
+    if (audio.paused) { try { await audio.play(); } catch { return say("The music could not start."); } } else audio.pause();
+    b.setAttribute("aria-pressed", !audio.paused);
+  });
+}
+
+/* ---------- Sunbeam Live: the room breathes (ported from the wallpaper's main.qml) ---------- */
+{
+  const STARS = [[2384,334,3.6],[2497,440,4.5],[2390,486,7.7],[2540,520,4.0],[2581,536,7.3],[2505,560,7.3],[2802,561,7.2],[2932,611,4.0],[2487,612,4.7],[2732,624,4.5],[2394,634,4.2],[2575,642,4.5],[2741,668,7.9],[2936,702,4.0],[2755,712,4.5],[2772,741,4.0],[2590,745,4.5],[2640,750,8.0],[2910,753,3.0],[2415,764,4.5],[2583,806,3.6],[3004,806,3.6],[2882,834,6.7],[2832,841,7.3],[2916,848,4.0],[2778,880,4.0],[2482,892,4.8],[2568,943,3.6],[2772,979,4.5],[2521,990,4.0],[2854,994,4.2],[2632,997,4.7],[2454,999,4.5],[2532,1053,4.0],[2474,1056,4.0],[2769,1067,4.6],[2628,1089,4.1],[2482,1094,4.5],[2917,1109,6.7],[2584,1111,4.0],[2437,1127,4.7],[2419,1128,4.7]];
+  const live = $(".live"), night = matchMedia("(prefers-color-scheme: dark)"), rnd = Math.random, TAU = Math.PI * 2;
+  let part = null, theme = "", ms = 0, last = 0, timer = 0, breathAt = 0, breathLen = 4000, tailAt = 7000, tailKind = 0, tailSize = 1, streakAt = 25000, streakPos = [0, 0];
+  const isNight = () => matchMedia($("#dark").media).matches;
+  const swell = (u, up, down) => (u <= 0 || u >= up + down ? 0 : u < up ? 0.5 * (1 - Math.cos(Math.PI * u / up)) : 0.5 * (1 + Math.cos(Math.PI * (u - up) / down)));
+  const load = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => i.decode().then(ok, ok); i.onerror = no; i.src = src; });
+  const piece = (cls, x, y, w, h, src = "", cols = 1, rows = 1) => {
+    const n = el("i", { className: cls });
+    for (const [k, v] of Object.entries({ px: x, py: y, pw: w, ph: h, cols, rows })) n.style.setProperty(`--${k}`, v);
+    if (src) n.style.backgroundImage = `url("${src}")`;
+    n.grid = [cols, rows]; return n;
+  };
+  const frame = (n, f) => { if (n.f === f) return; n.f = f; const [c, r] = n.grid; n.style.backgroundPosition = `${(f % c) / (c - 1) * 100}% ${Math.floor(f / c) / (r - 1) * 100}%`; };
+  // A grain's place in the sunbeam, clear of Casper, his cushion and the shaded bench front
+  function dust(cell) {
+    for (let n = 0; n < 10; n++) {
+      const down = (Math.floor(cell / 6) + rnd()) / 3, over = (cell % 6 + rnd()) / 6, x = 2080 + 820 * over - down * (1130 - 480 * over), y = 1000 + 620 * over + down * (900 - 400 * over), edge = 1317 + 0.478 * (x - 2027);
+      if (!(x > 2010 && y > edge - 95 && y < edge + 215) && Math.hypot((x - 2510) / 350, (y - 1330) / 270) > 1) return [x, y];
+    }
+    return [1700, 1700];
+  }
+  async function build() {
+    const want = isNight() ? "night" : "day"; if (theme === want) return run();
+    theme = want; const dir = `images/live/${want}/`;
+    const files = [`${dir}room.webp`, `${dir}window.webp`, `${dir}breath.webp`, `${dir}tail.webp`, "images/live/steam.webp", ...(want === "day" ? ["images/live/cloud-a.webp", "images/live/cloud-b.webp"] : [])];
+    live.classList.remove("on");
+    try { await Promise.all(files.map(load)); } catch { theme = ""; return; }     // the still picture stays
+    if (theme !== want) return;
+    const sky = piece("sky", 2320, 280, 720, 890);
+    part = { clouds: [], stars: [], motes: [], breath: piece("breath", 2330, 1120, 480, 272, files[2], 4, 4), tail: piece("tail-tip", 2476, 1316, 200, 120, files[3], 4, 8), steam: piece("steam", 884, 1010, 160, 240, files[4], 8, 8) };
+    part.steam.style.opacity = want === "night" ? 0.6 : 0.85;
+    if (want === "day") {
+      for (const [f, w, h, y, speed, start] of [["a", 420, 260, 435, 4.2, 330], ["b", 300, 190, 660, 3.1, 800], ["b", 225, 142, 205, 2.4, 560]]) { const n = piece("cloud", 0, 0, w, h, `images/live/cloud-${f}.webp`); part.clouds.push({ n, w, y, speed, start }); sky.append(n); }
+      part.motes = Array.from({ length: 18 }, (_, i) => { const s = 3 + 3 * rnd(); return { n: piece("mote", 0, 0, s, s), cell: i, life: rnd(), len: 9000 + 7000 * rnd(), at: dust(i) }; });
+    } else {
+      part.stars = STARS.map(([x, y, s]) => { const d = s * 1.15, n = piece("star", x - 2320 - d / 2, y - 280 - d / 2, d, d); sky.append(n); return { n, pace: TAU / (2600 + rnd() * 4200), dim: 0.45 + 0.35 * rnd(), off: rnd() * TAU }; });
+      part.streak = piece("streak", 0, 0, 120, 4); part.streak.style.opacity = 0; sky.append(part.streak);
+    }
+    live.replaceChildren(piece("room", 0, 0, 3840, 2160, files[0]), sky, piece("window", 2320, 280, 720, 890, files[1]), part.breath, part.tail, part.steam, ...part.motes.map((m) => m.n));
+    draw(); live.classList.add("on"); run();
+  }
+  function draw() {
+    const k = live.offsetWidth / 3840, at = (x, y) => `translate(${(x * k).toFixed(1)}px, ${(y * k).toFixed(1)}px)`;
+    if (ms - breathAt > breathLen) { breathAt = ms; breathLen = 3700 + rnd() * 700; }
+    frame(part.breath, Math.round(swell(ms - breathAt, 1500, 1900) * 15));
+    const u = ms - tailAt; let a = 0;
+    if (u > 5200) { tailAt = ms + 7000 + rnd() * 9000; tailKind = rnd(); tailSize = 0.75 + 0.25 * rnd(); }
+    else if (u > 0) a = tailSize * (tailKind < 0.45 ? 20 * swell(u, 600, 950) - 5 * swell(u - 1350, 350, 600) : tailKind < 0.75 ? 13 * swell(u, 260, 420) + 18 * swell(u - 720, 320, 860) : 17 * swell(u, 2300, 2900));
+    frame(part.tail, clamp(8 + Math.round(a), 0, 31));
+    frame(part.steam, Math.floor(ms / 84) % 64);
+    for (const c of part.clouds) { const x = (c.start + c.speed * ms / 1000) % (720 + c.w + 80) - c.w; c.n.style.transform = at(x, c.y + 0.19 * x); }
+    for (const s of part.stars) { const w = 0.5 + 0.5 * Math.sin(ms * s.pace + s.off); s.n.style.opacity = (1 - s.dim * w * w).toFixed(2); }
+    for (const m of part.motes) { if (m.life >= 1) { m.life = 0; m.at = dust(m.cell); } m.n.style.transform = at(m.at[0] - 60 * m.life + 14 * Math.sin(m.life * 9 + m.cell), m.at[1] + 50 * m.life); m.n.style.opacity = (0.45 * Math.sin(Math.PI * m.life) ** 2).toFixed(2); }
+    if (part.streak) {
+      const s = (ms - streakAt) / 800;
+      if (s > 1) { streakAt = ms + 25000 + rnd() * 35000; const x = 40 + 290 * rnd(); streakPos = [x, 62 + 0.46 * x + 45 * rnd()]; }
+      part.streak.style.opacity = s > 0 && s < 1 ? Math.sin(Math.PI * s) : 0;
+      if (s > 0 && s < 1) part.streak.style.transform = `${at(streakPos[0] + 297 * s - 60, streakPos[1] + 145 * s)} rotate(26deg)`;
+    }
+  }
+  // Twelve small updates a second, as in the wallpaper; none when nobody can see them
+  const seen = () => root.classList.contains("in-desk") && !document.hidden && !still.matches && $(".catnap").hidden && !$(".win.open.max") && !(phone.matches && $(".win.open"));
+  function run() {
+    if (timer) return; last = performance.now();
+    timer = setInterval(() => { const now = performance.now(), dt = Math.min(1000, now - last); last = now; if (!seen()) return; ms += dt; part.motes.forEach((m) => { m.life += dt / m.len; }); draw(); }, 83);
+  }
+  const start = () => { if (root.classList.contains("in-desk") && !still.matches && !navigator.connection?.saveData) build(); };
+  new MutationObserver(start).observe(root, { attributes: true, attributeFilter: ["class"] });
+  new MutationObserver(start).observe($("#dark"), { attributes: true, attributeFilter: ["media"] });
+  night.addEventListener("change", start);
+  if (document.readyState === "complete") start(); else addEventListener("load", start);
+}
+
+/* ---------- Casper at the door (Doorstep's CasperGrabber) ---------- */
+{
+  const cat = $(".door-cat"), head = $(".head", cat), pupils = $(".pupils", cat), arm = $(".reach .rot", cat), hero = $(".hero");
+  let state = "waiting", angle = -25, stretched = false, t1 = 0;
+  const draw = () => { cat.dataset.state = state; arm.style.transform = `rotate(${angle}deg) scale(${stretched ? 1.35 : 1})`; };
+  const rest = () => { state = "waiting"; angle = -25; stretched = false; head.style.transform = ""; pupils.style.transform = ""; draw(); };
+  const onMove = (e) => {
+    if (root.classList.contains("in-desk")) return;
+    const r = cat.getBoundingClientRect(), x = (e.clientX - r.x) / r.width, y = (e.clientY - r.y) / r.height;
+    const dx = x - 0.5, dy = y - 0.24;
+    // He looks wherever the pointer is on the page; the paw only reaches for what is near
+    head.style.transform = `rotate(${clamp(dx * 6, -8, 8)}deg)`;
+    pupils.style.transform = `translate(${clamp(dx * 1.5, -1, 1) * 3.1}%, ${clamp(dy * 1.5, -1, 1) * 1.9}%)`;
+    if (state === "grabbed" || state === "released") return;
+    if (x < -0.45 || x > 1.45 || y < 0.15 || y > 1.6 || still.matches) {
+      clearTimeout(t1); t1 = 0; state = "watching"; angle = -25; stretched = false; return draw();
+    }
+    state = "reaching"; t1 ||= setTimeout(() => { stretched = true; draw(); }, 900);
+    if (x > 0.6) cat.dataset.side = "right"; else if (x < 0.4) cat.dataset.side = "left";
+    const mx = cat.dataset.side === "right" ? 1 - x : x;
+    // Shoulder and swing as in the theme, worked out in the part's own 160 x 200 units
+    let a = Math.atan2((y - 0.525) * 200, (mx - 0.361) * 160) * 180 / Math.PI - 120;
+    while (a > 180) a -= 360; while (a < -180) a += 360;
+    angle = clamp(a, -55, 55); draw();
+    const p = $(".reach .open", cat).getBoundingClientRect(), right = cat.dataset.side === "right";
+    const tipX = p.x + p.width * (right ? 0.7 : 0.3), tipY = p.y + p.height * 0.78;
+    if (e.pointerType !== "touch" && Math.hypot(e.clientX - tipX, e.clientY - tipY) < r.width * 0.14) grab();
+  };
+  const grab = () => {
+    clearTimeout(t1); t1 = 0; state = "grabbed"; draw(); hero.classList.add("caught");
+    setTimeout(() => {
+      hero.classList.remove("caught"); state = "released"; draw();
+      setTimeout(rest, 800);
+    }, 1400);
+  };
+  hero.addEventListener("pointermove", onMove); hero.addEventListener("pointerdown", onMove);
+  document.addEventListener("pointerleave", () => { if (state !== "grabbed" && state !== "released") rest(); });
+  draw();
+}
+
+/* ---------- Lap Time: Casper strolls in and sits on your work ---------- */
+const lap = (() => {
+  const btn = $(".lap-cat"), NS = "http://www.w3.org/2000/svg";
+  const STAND = { S: [118, 112], H: [214, 112], A: 6, N: [92, 82], tilt: 0, fn: [[116, 148], [112, 180]], ff: [[132, 148], [134, 180]], hn: [[226, 140], [214, 160], [218, 180]], hf: [[206, 140], [196, 160], [198, 180]], tail: [[238, 100], [262, 84], [262, 50]] };
+  const SIT = { S: [134, 116], H: [194, 150], A: 4, N: [114, 80], tilt: 0, fn: [[132, 150], [128, 180]], ff: [[144, 150], [142, 180]], hn: [[214, 160], [214, 178], [184, 180]], hf: [[202, 162], [200, 178], [174, 180]], tail: [[226, 178], [258, 182], [282, 170]] };
+  const mix = (a, b, t) => (Array.isArray(a) ? a.map((v, i) => mix(v, b[i], t)) : typeof a === "object" ? Object.fromEntries(Object.keys(a).map((k) => [k, mix(a[k], b[k], t)])) : a + (b - a) * t);
+  const ease = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+  const bez = (p, n) => Array.from({ length: n + 1 }, (_, i) => { const t = i / n, u = 1 - t, k = [u * u * u, 3 * t * u * u, 3 * t * t * u, t * t * t]; return [0, 1].map((c) => k.reduce((s, w, j) => s + w * p[j][c], 0)); });
+  const spine = (p) => { const s = p.S, h = p.H, mx = (s[0] + h[0]) / 2, my = (s[1] + h[1]) / 2 - p.A; return bez([s, [s[0] + (mx - s[0]) * 0.7, my], [h[0] - (h[0] - mx) * 0.7, my], h], 14); };
+  const step = (f) => { f -= Math.floor(f); if (f < 0.6) return [-22 + 44 * f / 0.6, 0]; const u = (f - 0.6) / 0.4; return [22 - 44 * ease(u), -9 * Math.sin(Math.PI * u)]; };
+  function walk(ph) {
+    const p = structuredClone(STAND);
+    for (const [k, o] of Object.entries({ hn: 0, fn: 0.25, hf: 0.5, ff: 0.75 })) {
+      const d = step(ph + o), j = p[k], last = j.length - 1;
+      j.forEach((q, i) => { const w = i === last ? 1 : (i + 1) / (last + 1); q[0] += d[0] * w; q[1] += d[1] * (i === last ? 1 : w * 0.8); });
+    }
+    const bob = 1.6 * Math.sin(ph * Math.PI * 4);
+    p.S[1] += bob; p.H[1] -= bob * 0.6; p.N[1] += bob * 0.8;
+    p.tail[1][0] += 5 * Math.sin(ph * Math.PI * 2); p.tail[2][0] += 8 * Math.sin(ph * Math.PI * 2 - 0.6);
+    return p;
+  }
+  // Every rim is drawn before every fill, so the cat has one clean outline
+  const C = { coat: "#F5F5F5", shade: "#E8E8E8", rim: "#1C1C1C" };
+  const svg = document.createElementNS(NS, "svg"); svg.setAttribute("viewBox", "0 0 320 190"); svg.setAttribute("aria-hidden", "true");
+  const add = (tag, a) => { const n = document.createElementNS(NS, tag); for (const k in a) n.setAttribute(k, a[k]); svg.append(n); return n; };
+  const shadow = add("ellipse", { cy: 183, ry: 6, opacity: 0.2 });
+  const line = (c, w) => add("polyline", { fill: "none", stroke: c, "stroke-width": w, "stroke-linecap": "round", "stroke-linejoin": "round" });
+  const far = [["ff", C.rim, 18], ["hf", C.rim, 18], ["ff", C.shade, 13], ["hf", C.shade, 13]].map(([k, c, w]) => [k, line(c, w)]);
+  const layer = (c, g) => ({ tail: line(c, 10 + g), neck: line(c, 26 + g), torso: line(c, 40 + g), S: add("circle", { r: 23 + g / 2, fill: c }), H: add("circle", { r: 22 + g / 2, fill: c }), fn: line(c, 13 + g), hn: line(c, 13 + g) });
+  const layers = [layer(C.rim, 5), layer(C.coat, 0)], haunch = line(C.shade, 3);
+  const headG = add("g", {}), img = (f) => { const n = document.createElementNS(NS, "image"); n.setAttribute("href", `images/lap/${f}.svg`); n.setAttribute("width", 80); n.setAttribute("height", 80); headG.append(n); return n; };
+  btn.append(svg);
+  let pup, raf = 0, phase = "", t0 = 0, x = 0, goal = 0, timer = 0, off = 0;
+  function draw(p) {
+    const s = (l) => l.map((q) => q.map((v) => v.toFixed(1)).join()).join(" ");
+    far.forEach(([k, n]) => n.setAttribute("points", s([k[0] === "f" ? p.S : p.H, ...p[k]])));
+    for (const L of layers) {
+      L.tail.setAttribute("points", s(bez([p.H, ...p.tail], 12))); L.torso.setAttribute("points", s(spine(p)));
+      L.neck.setAttribute("points", s([p.S, [(p.S[0] + p.N[0]) / 2 + 4, (p.S[1] + p.N[1]) / 2 + 6], [p.N[0] + 2, p.N[1] + 14]]));
+      L.fn.setAttribute("points", s([p.S, ...p.fn])); L.hn.setAttribute("points", s([p.H, ...p.hn]));
+      for (const k of ["S", "H"]) { L[k].setAttribute("cx", p[k][0]); L[k].setAttribute("cy", p[k][1]); }
+    }
+    const h = p.H; haunch.setAttribute("points", s([[h[0] - 6, h[1] - 14], [h[0] + 10, h[1] - 8], [h[0] + 12, h[1] + 6], [h[0] + 4, h[1] + 18]]));
+    shadow.setAttribute("cx", (p.S[0] + h[0]) / 2 - 10); shadow.setAttribute("rx", Math.abs(h[0] - p.S[0]) / 2 + 60);
+    headG.setAttribute("transform", `translate(${p.N[0] - 33.6} ${p.N[1] - 37}) scale(0.84)`);
+    const b = btn.getBoundingClientRect(), k = b.width / 320, gx = pointer.x - b.x - p.N[0] * k, gy = pointer.y - b.y - p.N[1] * k, d = Math.max(1, Math.hypot(gx, gy));
+    pup.setAttribute("transform", `translate(${gx / d * 2.5} ${gy / d * 1.8})`);
+    btn.style.transform = `translateX(${x}px)`;
+  }
+  function frame(now) {
+    const W = btn.offsetWidth, speed = W * 0.62, stride = 44 * W / 320 / 0.6;
+    const dt = Math.min(0.05, (now - t0) / 1000); t0 = now; off += dt;
+    if (phase === "in" || phase === "out") {
+      x -= speed * dt; draw(walk(-0.0 + off * speed / stride));
+      if (phase === "in" && x <= goal) { phase = "sit"; off = 0; timer = setTimeout(leave, 20000); }
+      if (phase === "out" && x < -W) return end();
+    } else {
+      const p = mix(walk(0), SIT, ease(off / 0.9)), b = Math.sin(off * 1.6) * 1.2;
+      p.S[1] += b; p.N[1] += b * 0.7; p.tail[2][1] += 5 * Math.sin(off * 0.9); draw(p);
+    }
+    raf = requestAnimationFrame(frame);
+  }
+  function end() { cancelAnimationFrame(raf); clearTimeout(timer); phase = ""; btn.hidden = true; }
+  function come() {
+    if (phase) return leave();
+    if (phone.matches && order.length) shut(order.at(-1), { quiet: true });
+    if (!pup) { img("hunter-head-light"); pup = img("pupils-wide-light"); }
+    btn.hidden = false;
+    const w = order.length && wins.get(order.at(-1)).getBoundingClientRect(), W = btn.offsetWidth;
+    goal = clamp((w ? w.x + w.width / 2 : innerWidth / 2) - W / 2, 0, innerWidth - W);
+    say("Lap Time. Break for 20 seconds, or click Casper to send him off.");
+    if (still.matches) { phase = "sit"; x = goal; draw(SIT); timer = setTimeout(end, 20000); return; }
+    phase = "in"; x = innerWidth; off = 0; t0 = performance.now(); raf = requestAnimationFrame(frame);
+  }
+  function leave() {
+    if (!phase) return;
+    clearTimeout(timer); $(".toast").classList.remove("on");
+    if (document.activeElement === btn) $("#lap").focus();
+    if (still.matches) return end();
+    phase = "out"; off = 0;
+  }
+  btn.addEventListener("click", leave); $("#lap").addEventListener("click", come);
+  return { come, leave };
+})();
+
+/* ---------- Catnap: leave the desk alone and it falls asleep ---------- */
+const catnap = (() => {
+  const n = $(".catnap"), IDLE = 90000; let t = 0, since = 0;
+  const arm = () => { clearTimeout(t); t = setTimeout(() => { if (root.classList.contains("in-desk") && !document.hidden) sleep(); else arm(); }, IDLE); };
+  const sleep = () => { since = performance.now(); n.hidden = false; };
+  // A moment's grace, so the click that starts it doesn't also end it
+  const wake = (e) => { arm(); if (n.hidden || performance.now() - since < 500) return; if (e.type === "keydown") { e.preventDefault(); e.stopPropagation(); } n.hidden = true; };
+  for (const ev of ["pointermove", "pointerdown", "keydown", "wheel"]) addEventListener(ev, wake, { capture: true, passive: ev === "wheel" });
+  arm(); return sleep;
+})();
+
+/* ---------- Inside the windows ---------- */
+// Lens: hold the pointer over a picture to look closer
+for (const im of $$("#desktop figure img, .drafts img")) {
+  if (im.closest('[data-tab="perch"], [data-tab="live"], [data-tab="stretch"]')) continue;
+  let box = im.parentElement.matches(".lens") ? im.parentElement : $(".lens", im.parentElement);
+  if (!box) {
+    box = el("div", { className: "lens" }); im.before(box);
+    const glass = el("div", { className: "glass" }, el("i")); box.append(glass);
+    box.addEventListener("pointermove", (e) => {
+      const r = box.getBoundingClientRect(), now = $$("img", box).find((i) => i.offsetParent);
+      glass.style.setProperty("--lx", `${e.clientX - r.x}px`); glass.style.setProperty("--ly", `${e.clientY - r.y}px`);
+      glass.firstChild.style.backgroundImage = `url("${now.currentSrc}")`;
+    });
+  }
+  box.insertBefore(im, $(".glass", box));
+}
+// Gallery
+const showTab = (() => {
+  const figs = $$("#desktop figure"), tabs = el("div", { className: "tabs" });
+  tabs.setAttribute("role", "group"); tabs.setAttribute("aria-label", "Parts of the desktop");
+  const show = (t) => { figs.forEach((f) => f.classList.toggle("on", f.dataset.tab === t)); $$("button", tabs).forEach((b) => b.setAttribute("aria-pressed", b.dataset.tab === t)); };
+  new Map(figs.map((f) => [f.dataset.tab, f.dataset.label])).forEach((label, t) => { const b = el("button", { type: "button", textContent: label, onclick: () => show(t) }); b.dataset.tab = t; tabs.append(b); });
+  $(".gallery").prepend(tabs); show("theme"); return show;
+})();
+// Drafts
+{
+  const list = $(".drafts"), li = $$("li", list), r = el("input", { type: "range", className: "scrub", min: 1, max: li.length, step: 1, value: li.length });
+  r.setAttribute("aria-label", "Draft");
+  const show = () => { li.forEach((n, i) => n.classList.toggle("on", i === r.value - 1)); r.setAttribute("aria-valuetext", `Draft ${r.value}: ${$("figcaption", li[r.value - 1]).textContent}`); };
+  r.addEventListener("input", show); list.after(r); show();
+  // The first time, run through the drafts once; any touch of the slider takes over
+  wins.get("process").addEventListener("shown", () => {
+    if (still.matches) return;
+    r.value = 1; show();
+    const t = setInterval(() => { r.value = +r.value + 1; show(); if (+r.value === li.length) clearInterval(t); }, 1100);
+    for (const ev of ["pointerdown", "keydown"]) r.addEventListener(ev, () => clearInterval(t), { once: true });
+  }, { once: true });
+}
+// Parts: a name with something to show becomes a button
+for (const s of $$("[data-see]")) {
+  const b = el("button", { type: "button", className: "see", textContent: s.textContent, title: "See it" }); b.dataset.see = s.dataset.see; s.replaceWith(b);
+  b.addEventListener("click", () => {
+    const [to, tab] = b.dataset.see.split(":");
+    if (to === "door") goDoor(); else if (to === "catnap") catnap(); else if (to === "lap") lap.come(); else { if (tab) showTab(tab); openWin(to); }
+  });
+}
+// Install: the commands type themselves once, and copy in one click
+{
+  const code = $(".term code"), text = code.textContent;
+  const lines = text.split("\n").map((t) => { const done = el("span"), todo = el("span", { className: "todo", textContent: t }); return { t, done, todo, node: el("span", { className: "line" }, done, todo) }; });
+  code.replaceChildren(...lines.map((l) => l.node));
+  const type = () => {
+    const total = lines.reduce((n, l) => n + l.t.length, 0); let n = 0;
+    const put = () => { let left = n; for (const l of lines) { const k = clamp(left, 0, l.t.length); l.done.textContent = l.t.slice(0, k); l.todo.textContent = l.t.slice(k); left -= k; } };
+    if (still.matches) { n = total; return put(); }
+    const t = setInterval(() => { n += 3; put(); if (n >= total) clearInterval(t); }, 24);
+  };
+  wins.get("install").addEventListener("shown", type, { once: true });
+  const copy = el("button", { type: "button", className: "copy", textContent: "Copy" });
+  copy.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(text); copy.textContent = "Copied"; } catch { getSelection().selectAllChildren(code); copy.textContent = "Press Ctrl+C"; }
+    setTimeout(() => { copy.textContent = "Copy"; }, 1800);
+  });
+  $(".term").append(copy);
+}
+
+if (root.classList.contains("in-desk")) { const id = location.hash.slice(1); if (wins.has(id)) openWin(id); else root.classList.remove("in-desk"); }
