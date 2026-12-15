@@ -76,3 +76,10 @@ test('the Cloudflare copy sends every visitor to the same page on github.io', as
   const rules = r.split('\n').filter((l) => l.trim() && !l.startsWith('#'));
   assert.deepEqual(rules, [`/* ${SITE}:splat 301`]);
 });
+
+test('IndexNow can confirm the site owns its key', async () => {
+  const { readdir } = await import('node:fs/promises');
+  const keys = (await readdir(ROOT)).filter((f) => /^[0-9a-f]{32}\.txt$/.test(f));
+  assert.equal(keys.length, 1, 'one key file at the root');
+  assert.equal((await readFile(ROOT + keys[0], 'utf8')).trim(), keys[0].slice(0, -4));
+});
