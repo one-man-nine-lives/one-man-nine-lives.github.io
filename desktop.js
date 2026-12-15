@@ -295,125 +295,148 @@ const say = (t) => { const n = $(".toast"); n.textContent = t; n.classList.add("
 }
 
 /* ---------- Casper at the door (Doorstep's CasperGrabber) ---------- */
+// The login screen's own cat: vendor/doorstep is exported from the suite by tools/export_site.py (his
+// shapes, his springs and the watch, aim, strike, catch and release), so this only draws what it says.
 {
-  const cat = $(".door-cat"), head = $(".head", cat), pupils = $(".pupils", cat), arm = $(".reach .rot", cat), hero = $(".hero");
-  let state = "waiting", angle = -25, stretched = false, t1 = 0;
-  const draw = () => { cat.dataset.state = state; arm.style.transform = `rotate(${angle}deg) scale(${stretched ? 1.35 : 1})`; };
-  const rest = () => { state = "waiting"; angle = -25; stretched = false; head.style.transform = ""; pupils.style.transform = ""; draw(); };
-  const onMove = (e) => {
-    if (root.classList.contains("in-desk")) return;
-    const r = cat.getBoundingClientRect(), x = (e.clientX - r.x) / r.width, y = (e.clientY - r.y) / r.height;
-    const dx = x - 0.5, dy = y - 0.24;
-    // He looks wherever the pointer is on the page; the paw only reaches for what is near
-    head.style.transform = `rotate(${clamp(dx * 6, -8, 8)}deg)`;
-    pupils.style.transform = `translate(${clamp(dx * 1.5, -1, 1) * 3.1}%, ${clamp(dy * 1.5, -1, 1) * 1.9}%)`;
-    if (state === "grabbed" || state === "released") return;
-    if (x < -0.45 || x > 1.45 || y < 0.15 || y > 1.6 || still.matches) {
-      clearTimeout(t1); t1 = 0; state = "watching"; angle = -25; stretched = false; return draw();
-    }
-    state = "reaching"; t1 ||= setTimeout(() => { stretched = true; draw(); }, 900);
-    if (x > 0.6) cat.dataset.side = "right"; else if (x < 0.4) cat.dataset.side = "left";
-    const mx = cat.dataset.side === "right" ? 1 - x : x;
-    // Shoulder and swing as in the theme, worked out in the part's own 160 x 200 units
-    let a = Math.atan2((y - 0.525) * 200, (mx - 0.361) * 160) * 180 / Math.PI - 120;
-    while (a > 180) a -= 360; while (a < -180) a += 360;
-    angle = clamp(a, -55, 55); draw();
-    const p = $(".reach .open", cat).getBoundingClientRect(), right = cat.dataset.side === "right";
-    const tipX = p.x + p.width * (right ? 0.7 : 0.3), tipY = p.y + p.height * 0.78;
-    if (e.pointerType !== "touch" && Math.hypot(e.clientX - tipX, e.clientY - tipY) < r.width * 0.14) grab();
-  };
-  const grab = () => {
-    clearTimeout(t1); t1 = 0; state = "grabbed"; draw(); hero.classList.add("caught");
-    setTimeout(() => {
-      hero.classList.remove("caught"); state = "released"; draw();
-      setTimeout(rest, 800);
-    }, 1400);
-  };
-  hero.addEventListener("pointermove", onMove); hero.addEventListener("pointerdown", onMove);
-  document.addEventListener("pointerleave", () => { if (state !== "grabbed" && state !== "released") rest(); });
-  draw();
-}
-
-/* ---------- Lap Time: Casper strolls in and sits on your work ---------- */
-const lap = (() => {
-  const btn = $(".lap-cat"), NS = "http://www.w3.org/2000/svg";
-  const STAND = { S: [118, 112], H: [214, 112], A: 6, N: [92, 82], tilt: 0, fn: [[116, 148], [112, 180]], ff: [[132, 148], [134, 180]], hn: [[226, 140], [214, 160], [218, 180]], hf: [[206, 140], [196, 160], [198, 180]], tail: [[238, 100], [262, 84], [262, 50]] };
-  const SIT = { S: [134, 116], H: [194, 150], A: 4, N: [114, 80], tilt: 0, fn: [[132, 150], [128, 180]], ff: [[144, 150], [142, 180]], hn: [[214, 160], [214, 178], [184, 180]], hf: [[202, 162], [200, 178], [174, 180]], tail: [[226, 178], [258, 182], [282, 170]] };
-  const mix = (a, b, t) => (Array.isArray(a) ? a.map((v, i) => mix(v, b[i], t)) : typeof a === "object" ? Object.fromEntries(Object.keys(a).map((k) => [k, mix(a[k], b[k], t)])) : a + (b - a) * t);
-  const ease = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
-  const bez = (p, n) => Array.from({ length: n + 1 }, (_, i) => { const t = i / n, u = 1 - t, k = [u * u * u, 3 * t * u * u, 3 * t * t * u, t * t * t]; return [0, 1].map((c) => k.reduce((s, w, j) => s + w * p[j][c], 0)); });
-  const spine = (p) => { const s = p.S, h = p.H, mx = (s[0] + h[0]) / 2, my = (s[1] + h[1]) / 2 - p.A; return bez([s, [s[0] + (mx - s[0]) * 0.7, my], [h[0] - (h[0] - mx) * 0.7, my], h], 14); };
-  const step = (f) => { f -= Math.floor(f); if (f < 0.6) return [-22 + 44 * f / 0.6, 0]; const u = (f - 0.6) / 0.4; return [22 - 44 * ease(u), -9 * Math.sin(Math.PI * u)]; };
-  function walk(ph) {
-    const p = structuredClone(STAND);
-    for (const [k, o] of Object.entries({ hn: 0, fn: 0.25, hf: 0.5, ff: 0.75 })) {
-      const d = step(ph + o), j = p[k], last = j.length - 1;
-      j.forEach((q, i) => { const w = i === last ? 1 : (i + 1) / (last + 1); q[0] += d[0] * w; q[1] += d[1] * (i === last ? 1 : w * 0.8); });
-    }
-    const bob = 1.6 * Math.sin(ph * Math.PI * 4);
-    p.S[1] += bob; p.H[1] -= bob * 0.6; p.N[1] += bob * 0.8;
-    p.tail[1][0] += 5 * Math.sin(ph * Math.PI * 2); p.tail[2][0] += 8 * Math.sin(ph * Math.PI * 2 - 0.6);
-    return p;
+  const box = $(".door-cat"), hero = $(".hero"), NS = "http://www.w3.org/2000/svg", V = "vendor/doorstep/";
+  const isDark = () => matchMedia($("#dark").media).matches;
+  const add = (tag, a, to) => { const n = document.createElementNS(NS, tag); for (const k in a) n.setAttribute(k, a[k]); to.append(n); return n; };
+  const set = (n, k, v) => { if (n.getAttribute(k) !== String(v)) n.setAttribute(k, v); };
+  let cat, svg, parts, raf = 0, last = 0, near = false;
+  // Everything in body units, on the 160 x 200 canvas of body.svg
+  function build(M) {
+    cat = M.grabber({ inside: () => near, animate: !still.matches });
+    svg = add("svg", { viewBox: "0 0 160 200" }, box);
+    // bottom to top, as CasperGrabber.qml stacks them: tail, body, head, the caught pointer, the legs
+    const tailG = add("g", {}, svg), tail = add("image", { x: 89.8, y: 100, width: 70, height: 70 }, tailG);
+    const body = add("image", { width: 160, height: 200 }, svg), head = add("g", {}, svg);
+    parts = {
+      tailG, tail, body, head,
+      skull: add("image", { x: 46.4, y: 14.88, width: 67.2, height: 67.2 }, head),
+      eyes: add("image", { x: 46.4, y: 14.88, width: 67.2, height: 67.2 }, head),
+      pupils: add("image", { x: 46.4, y: 14.88, width: 67.2, height: 67.2 }, head),
+      caught: add("image", { preserveAspectRatio: "none" }, svg),
+      legs: [0, 1].map(() => { const g = add("g", {}, svg); return { contour: add("path", {}, g), coat: add("path", {}, g), paw: add("image", { width: 24, height: 24 }, g) }; }),
+    };
   }
-  // Every rim is drawn before every fill, so the cat has one clean outline
-  const C = { coat: "#F5F5F5", shade: "#E8E8E8", rim: "#1C1C1C" };
-  const svg = document.createElementNS(NS, "svg"); svg.setAttribute("viewBox", "0 0 320 190"); svg.setAttribute("aria-hidden", "true");
-  const add = (tag, a) => { const n = document.createElementNS(NS, tag); for (const k in a) n.setAttribute(k, a[k]); svg.append(n); return n; };
-  const shadow = add("ellipse", { cy: 183, ry: 6, opacity: 0.2 });
-  const line = (c, w) => add("polyline", { fill: "none", stroke: c, "stroke-width": w, "stroke-linecap": "round", "stroke-linejoin": "round" });
-  const far = [["ff", C.rim, 18], ["hf", C.rim, 18], ["ff", C.shade, 13], ["hf", C.shade, 13]].map(([k, c, w]) => [k, line(c, w)]);
-  const layer = (c, g) => ({ tail: line(c, 10 + g), neck: line(c, 26 + g), torso: line(c, 40 + g), S: add("circle", { r: 23 + g / 2, fill: c }), H: add("circle", { r: 22 + g / 2, fill: c }), fn: line(c, 13 + g), hn: line(c, 13 + g) });
-  const layers = [layer(C.rim, 5), layer(C.coat, 0)], haunch = line(C.shade, 3);
-  const headG = add("g", {}), img = (f) => { const n = document.createElementNS(NS, "image"); n.setAttribute("href", `images/lap/${f}.svg`); n.setAttribute("width", 80); n.setAttribute("height", 80); headG.append(n); return n; };
-  btn.append(svg);
-  let pup, raf = 0, phase = "", t0 = 0, x = 0, goal = 0, timer = 0, off = 0;
-  function draw(p) {
-    const s = (l) => l.map((q) => q.map((v) => v.toFixed(1)).join()).join(" ");
-    far.forEach(([k, n]) => n.setAttribute("points", s([k[0] === "f" ? p.S : p.H, ...p[k]])));
-    for (const L of layers) {
-      L.tail.setAttribute("points", s(bez([p.H, ...p.tail], 12))); L.torso.setAttribute("points", s(spine(p)));
-      L.neck.setAttribute("points", s([p.S, [(p.S[0] + p.N[0]) / 2 + 4, (p.S[1] + p.N[1]) / 2 + 6], [p.N[0] + 2, p.N[1] + 14]]));
-      L.fn.setAttribute("points", s([p.S, ...p.fn])); L.hn.setAttribute("points", s([p.H, ...p.hn]));
-      for (const k of ["S", "H"]) { L[k].setAttribute("cx", p[k][0]); L[k].setAttribute("cy", p[k][1]); }
+  const path = (l) => "M" + l.map((q) => `${q.x.toFixed(2)} ${q.y.toFixed(2)}`).join("L") + "Z";
+  function draw() {
+    const m = isDark() ? "dark" : "light", s = cat.scene(m === "dark"), P = parts, u = 67.2 / 80;
+    for (const [n, f] of [[P.tail, "tail"], [P.body, "body"], [P.skull, "head"], [P.pupils, "pupils"]]) set(n, "href", `${V}${m}/${f}.svg`);
+    set(P.eyes, "href", `${V}${m}/${s.eyes}`);
+    P.tailG.setAttribute("transform", `rotate(${s.tailAngle} 104.8 160)`);
+    P.head.setAttribute("transform", `rotate(${s.headAngle} 80 82.08)`);
+    P.pupils.setAttribute("transform", `translate(${s.pupils.x * u} ${s.pupils.y * u})`); P.pupils.style.display = s.pupilsShown ? "" : "none";
+    // his catch, the size of a real pointer
+    const c = s.caught; P.caught.style.display = c ? "" : "none";
+    if (c) {
+      const px = 160 / box.offsetWidth, w = 14.4 * px, h = 21.6 * px;
+      set(P.caught, "href", `${V}${m}/pointer.svg`);
+      for (const [k, v] of Object.entries({ x: c.x - w / 2, y: c.y - h / 2 + c.drop, width: w, height: h, opacity: c.opacity })) P.caught.setAttribute(k, v);
     }
-    const h = p.H; haunch.setAttribute("points", s([[h[0] - 6, h[1] - 14], [h[0] + 10, h[1] - 8], [h[0] + 12, h[1] + 6], [h[0] + 4, h[1] + 18]]));
-    shadow.setAttribute("cx", (p.S[0] + h[0]) / 2 - 10); shadow.setAttribute("rx", Math.abs(h[0] - p.S[0]) / 2 + 60);
-    headG.setAttribute("transform", `translate(${p.N[0] - 33.6} ${p.N[1] - 37}) scale(0.84)`);
-    const b = btn.getBoundingClientRect(), k = b.width / 320, gx = pointer.x - b.x - p.N[0] * k, gy = pointer.y - b.y - p.N[1] * k, d = Math.max(1, Math.hypot(gx, gy));
-    pup.setAttribute("transform", `translate(${gx / d * 2.5} ${gy / d * 1.8})`);
-    btn.style.transform = `translateX(${x}px)`;
+    s.legs.forEach((l, i) => {
+      const L = P.legs[i];
+      L.contour.setAttribute("d", path(l.contour)); set(L.contour, "fill", s.colours.line);
+      L.coat.setAttribute("d", path(l.coat)); set(L.coat, "fill", s.colours.coat);
+      set(L.paw, "href", `${V}${m}/${l.paw}`); L.paw.setAttribute("x", l.wrist.x - 12); L.paw.setAttribute("y", l.wrist.y - 4);
+      L.paw.setAttribute("transform", `rotate(${l.angle * 180 / Math.PI - 90} ${l.wrist.x} ${l.wrist.y})`);
+    });
+    hero.classList.toggle("caught", s.state === "grabbed");
   }
+  // runs only while the door is showing and the tab is visible
+  const showing = () => cat && !root.classList.contains("in-desk") && !document.hidden;
   function frame(now) {
-    const W = btn.offsetWidth, speed = W * 0.62, stride = 44 * W / 320 / 0.6;
-    const dt = Math.min(0.05, (now - t0) / 1000); t0 = now; off += dt;
-    if (phase === "in" || phase === "out") {
-      x -= speed * dt; draw(walk(-0.0 + off * speed / stride));
-      if (phase === "in" && x <= goal) { phase = "sit"; off = 0; timer = setTimeout(leave, 20000); }
-      if (phase === "out" && x < -W) return end();
-    } else {
-      const p = mix(walk(0), SIT, ease(off / 0.9)), b = Math.sin(off * 1.6) * 1.2;
-      p.S[1] += b; p.N[1] += b * 0.7; p.tail[2][1] += 5 * Math.sin(off * 0.9); draw(p);
-    }
+    raf = 0; if (!showing()) return;
+    cat.step(Math.min(64, now - last)); last = now; draw();
     raf = requestAnimationFrame(frame);
   }
-  function end() { cancelAnimationFrame(raf); clearTimeout(timer); phase = ""; btn.hidden = true; }
-  function come() {
-    if (phase) return leave();
-    if (phone.matches && order.length) shut(order.at(-1), { quiet: true });
-    if (!pup) { img("hunter-head-light"); pup = img("pupils-wide-light"); }
-    btn.hidden = false;
-    const w = order.length && wins.get(order.at(-1)).getBoundingClientRect(), W = btn.offsetWidth;
-    goal = clamp((w ? w.x + w.width / 2 : innerWidth / 2) - W / 2, 0, innerWidth - W);
-    say("Lap Time. Break for 20 seconds, or click Casper to send him off.");
-    if (still.matches) { phase = "sit"; x = goal; draw(SIT); timer = setTimeout(end, 20000); return; }
-    phase = "in"; x = innerWidth; off = 0; t0 = performance.now(); raf = requestAnimationFrame(frame);
+  const go = () => { if (showing() && !raf) { last = performance.now(); raf = requestAnimationFrame(frame); } };
+  // the pointer, in body units; he only notices it inside a hover area round him (3.5 times his size)
+  const onMove = (e) => {
+    if (!cat || root.classList.contains("in-desk")) return;
+    const r = box.getBoundingClientRect(), k = r.width / 160, x = (e.clientX - r.x) / k, y = (e.clientY - r.y) / k;
+    const zw = Math.max(r.width * 3.5, 500) / 2, zh = Math.max(r.height * 3.5, 500) / 2;
+    const inside = Math.abs(e.clientX - r.x - r.width / 2) < zw && Math.abs(e.clientY - r.y - r.height / 2) < zh;
+    if (inside) { near = true; cat.pointerMoved(x, y); } else if (near) { near = false; cat.pointerLeft(); }
+    go();
+  };
+  hero.addEventListener("pointermove", onMove); hero.addEventListener("pointerdown", onMove);
+  document.addEventListener("pointerleave", () => { if (near) { near = false; cat?.pointerLeft(); } });
+  new MutationObserver(go).observe(root, { attributes: true, attributeFilter: ["class"] });
+  document.addEventListener("visibilitychange", go);
+  import(`./${V}grabber.mjs`).then((M) => { build(M); draw(); go(); }).catch(() => {});
+}
+
+/* ---------- Lap Time: Casper walks in, does one stretch and walks off ---------- */
+// He is the widget's own Casper: vendor/lap-time is exported from the suite by tools/export_site.py
+// (shapes, poses and the stretch timing), so a change to the widget reaches the site by exporting again.
+// It loads on his first visit, so the page itself carries none of it.
+const lap = (() => {
+  const btn = $(".lap-cat"), NS = "http://www.w3.org/2000/svg", V = "vendor/lap-time/", BREAK = 24, OUT = 0.6;
+  const isDark = () => matchMedia($("#dark").media).matches;
+  let M, P, svg, paths, toes, shadow, headG, headImg, plan = [], cur = null, from = null, phase = "", t0 = 0, raf = 0, timer = 0, W = 0;
+  const shapes = {};
+  const add = (tag, a, to) => { const n = document.createElementNS(NS, tag); for (const k in a) n.setAttribute(k, a[k]); to.append(n); return n; };
+  const set = (n, k, v) => { if (n.getAttribute(k) !== String(v)) n.setAttribute(k, v); };
+  async function load() {
+    if (M) return;
+    [M, P] = await Promise.all([import(`./${V}casper.mjs`), import(`./${V}poses.mjs`)]);
+    svg = add("svg", { viewBox: "0 0 320 200", "aria-hidden": "true" }, btn);
+    shadow = add("image", { y: 174, height: 14, preserveAspectRatio: "none" }, svg);
+    paths = M.LAYERS.map(() => add("path", {}, svg));
+    toes = add("path", { fill: "none", "stroke-width": 0.9, "stroke-linecap": "round" }, svg);
+    headG = add("g", {}, svg);
+    headImg = add("image", { width: 77.28, height: 77.28 }, headG);
   }
+  // as CasperSide.qml draws him, on its 320 x 200 canvas
+  function draw(c) {
+    const m = isDark() ? "dark" : "light", col = M.PALETTE[m], p = c.pose;
+    const s = (shapes[m] ||= M.casper(1, m === "dark"))(p, 0);
+    M.LAYERS.forEach(([kind, key, fill], i) => { set(paths[i], "d", s[kind][key] || ""); set(paths[i], "fill", fill === "edge" ? col.rim || "none" : col[fill]); });
+    set(toes, "d", s.geo.toes); set(toes, "stroke", col.line);
+    const cx = (p.S[0] + p.H[0]) / 2 - 6, half = Math.abs(p.H[0] - p.S[0]) / 2 + 66;
+    set(shadow, "href", `${V}shadow-${m}.svg`); shadow.setAttribute("x", cx - half); shadow.setAttribute("width", half * 2);
+    // the side-on head, eyes shut while he stretches, turned about the face centre
+    set(headImg, "href", `${V}side-${c.activity === "walk" ? "open" : "closed"}-${m}.svg`);
+    headImg.setAttribute("x", p.N[0] - 38.64); headImg.setAttribute("y", p.N[1] - 42);
+    headG.setAttribute("transform", `rotate(${p.tilt} ${p.N[0]} ${p.N[1] - 3.36})`);
+    btn.style.transform = `translateX(${c.x - W / 2}px)`;
+  }
+  function frame(now) {
+    const t = (now - t0) / 1000;
+    if (t >= plan.at(-1).t1) return end();
+    cur = M.stretchAt(plan, t, W, true);
+    // sent off mid-stretch, he gets up as he turns to go
+    if (from && t < OUT) cur = { ...cur, pose: P.mix(from, cur.pose, P.ease(t / OUT)) };
+    draw(cur);
+    raf = requestAnimationFrame(frame);
+  }
+  function end() { cancelAnimationFrame(raf); clearTimeout(timer); phase = ""; from = null; btn.hidden = true; }
+  async function come() {
+    if (phase) return leave();
+    phase = "loading";
+    try { await load(); } catch { phase = ""; return; }
+    if (phone.matches && order.length) shut(order.at(-1), { quiet: true });
+    btn.hidden = false; W = btn.offsetWidth; from = null;
+    plan = P.plan(BREAK, innerWidth, W, Math.random);
+    say("Lap Time: stretch with Casper, or click him to send him off.");
+    phase = "in";
+    if (still.matches) {
+      const stop = plan.find((s) => s.kind === "stretch"), pose = stop.holds[0].pose;
+      draw({ activity: pose, x: stop.x, pose: P.POSES[pose] }); timer = setTimeout(end, 20000); return;
+    }
+    t0 = performance.now(); raf = requestAnimationFrame(frame);
+  }
+  // walk off to the left from wherever he is, at his own pace
   function leave() {
-    if (!phase) return;
+    if (phase !== "in") return;
     clearTimeout(timer); $(".toast").classList.remove("on");
     if (document.activeElement === btn) $("#lap").focus();
-    if (still.matches) return end();
-    phase = "out"; off = 0;
+    if (still.matches || !cur) return end();
+    const w = plan[0], pace = (w.x0 - w.x1) / (w.t1 - w.t0), to = -W * 0.55;
+    phase = "out"; from = cur.pose;
+    plan = [{ kind: "walk", t0: 0, t1: Math.max(0.5, (cur.x - to) / pace), x0: cur.x, x1: to }];
+    t0 = performance.now();
   }
   // The ring in the dock is the timer: it fills while you look round, then Casper comes. Three minutes here, twenty on the desktop
   const EVERY = 180, ic = $("#lap .ic"), ring = document.createElementNS(NS, "svg"), arc = document.createElementNS(NS, "circle");
@@ -504,13 +527,20 @@ const drawer = (() => {
   const store = (name) => $$("#names tbody tr").find((t) => $(".see", t)?.textContent === name);
   const logo = (name) => $(".logo", store(name)).getAttribute("src");
   const APPS = [
-    ...[...wins.values()].map((w) => ({ name: $(".name", dockBtn(w.id)).textContent, more: `${w.dataset.title} ${$("h2", w).textContent}`, kind: "page", ic: $(".ic", dockBtn(w.id)).style.cssText, go: () => openWin(w.id) })),
-    ...["Doorstep:door", "Catnap:catnap", "Lap Time:lap", "Sunbeam:desktop:live", "Morning Stretch:desktop:stretch", "Tabby & Tweed:desktop:colours", "Window Perch:desktop:perch", "Laser Pointer:desktop:laser", "Night Shift:desktop:shift", "Name Tag:desktop:tag", "Whiskers:desktop:whiskers"]
+    ...[...wins.values()].filter((w) => w.id !== "icons").map((w) => ({ name: $(".name", dockBtn(w.id)).textContent, more: `${w.dataset.title} ${$("h2", w).textContent}`, kind: "page", ic: $(".ic", dockBtn(w.id)).style.cssText, go: () => openWin(w.id) })),
+    ...["One Man Nine Lives:desktop:theme", "Doorstep:door", "Catnap:catnap", "Lap Time:lap", "Thumbs & Paws:icons", "Treat Drawer:desktop:drawer", "Sunbeam:desktop:live", "Morning Stretch:desktop:stretch", "Tabby & Tweed:desktop:colours", "Window Perch:desktop:perch", "Laser Pointer:desktop:laser", "Night Shift:desktop:shift", "Name Tag:desktop:tag", "Whiskers:desktop:whiskers"]
       .map((t) => { const i = t.indexOf(":"), name = t.slice(0, i); return { name, more: $("small", store(name)).textContent, kind: "suite", img: logo(name), go: () => see(t.slice(i + 1)) }; }),
     { name: "Konsole", more: "Night Shift terminal colours", kind: "suite", img: "images/logos/night-shift-konsole.webp", go: () => see("desktop:konsole") },
-    { name: "KDE Store", more: "download get", kind: "web", ic: "--l: url(images/icons/light/plasmadiscover.svg); --d: url(images/icons/dark/plasmadiscover.svg)", href: "https://store.kde.org/u/techonerd" },
+    { name: "KDE Store", more: "download get", kind: "web", ic: "--l: url(images/icons/light/plasmadiscover.svg); --d: url(images/icons/dark/plasmadiscover.svg)", href: "https://store.kde.org/c/2384435" },
     { name: "GitHub", more: "source code", kind: "web", ic: "--l: url(images/icons/light/folder-git.svg); --d: url(images/icons/dark/folder-git.svg)", href: "https://github.com/one-man-nine-lives/one-man-nine-lives" },
-  ].sort((a, b) => a.name.localeCompare(b.name));
+  ];
+  // The first row is the hook: the parts that do something when pressed, then the whole theme and
+  // where to get it. Then the looks, the widgets, this page's windows, and the links last.
+  const ORDER = ["Doorstep", "Lap Time", "Catnap", "One Man Nine Lives", "Install", "KDE Store",
+    "Sunbeam", "Thumbs & Paws", "Laser Pointer", "Window Perch", "Tabby & Tweed", "Night Shift", "Konsole", "Morning Stretch",
+    "Name Tag", "Treat Drawer", "Whiskers", "Why", "Parts", "Desktop", "Drafts", "Casper", "GitHub"];
+  const rank = (a) => { const i = ORDER.indexOf(a.name); return i < 0 ? ORDER.length : i; };
+  APPS.sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
   const KINDS = [["all", "All applications", '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>'], ["page", "This page", '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9.5h18"/>'], ["suite", "The suite", '<path d="M12 3l9 4.5-9 4.5-9-4.5zM3 12l9 4.5 9-4.5M3 16.5L12 21l9-4.5"/>'], ["web", "Links", '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5.5 5 12.5 0 18M12 3c-5 5.5-5 12.5 0 18"/>']];
   const input = el("input", { type: "search", placeholder: "Howdy! Type to start searching…", autocomplete: "off", spellcheck: false }); input.setAttribute("aria-label", "Search Treat Drawer");
   const list = el("ul", { className: "apps" }), none = el("p", { className: "none", hidden: true }), far = el("p", { className: "visually-hidden" }); far.setAttribute("role", "status");

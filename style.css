@@ -78,29 +78,8 @@ body:has(> .panel) .hero { margin-top: calc(var(--panel-h) * -1); }
 .hero .actions { margin-top: var(--space-sm); }
 
 .door-cat { --ch: calc(var(--sh) * 0.28); --cw: calc(var(--ch) * 0.8); position: absolute; left: calc(var(--sx) + var(--sw) * 0.714 - var(--cw) / 2); bottom: calc(var(--sh) * 0.074 - var(--ch) * 0.115); width: var(--cw); height: var(--ch); }
-.door-cat i, .door-cat span { position: absolute; display: block; }
-.door-cat i { inset: 0; background-position: center; background-size: contain; background-repeat: no-repeat; }
-.door-cat .tail { inset: 50% 0 15% 56%; transform-origin: 21% 86%; animation: swish 4.6s var(--ease-in-out) infinite alternate; }
-.tail { background-image: url(images/casper/light/tail.svg); }
-.body { background-image: url(images/casper/light/body.svg); }
-.door-cat .head { left: 25%; top: 4%; width: 50%; aspect-ratio: 1; transform-origin: 50% 100%; transition: transform 500ms var(--ease-out); }
-.skull { background-image: url(images/casper/light/head.svg); }
-.eyes { background-image: url(images/casper/light/eyes-open.svg); }
-.pupils { background-image: url(images/casper/light/pupils.svg); transition: transform 160ms var(--ease-out); }
-.leg { left: 8%; top: 47.5%; width: 37.5%; height: 40%; }
-.leg .rot { inset: 0; transform-origin: 100% 0; transform: rotate(-25deg); transition: transform 260ms var(--ease-out); }
-.leg.rest, [data-side="right"] .leg.reach { left: 54.5%; transform: scaleX(-1); }
-[data-side="right"] .leg.rest { left: 8%; transform: none; }
-.arm { background-image: url(images/casper/light/arm.svg); }
-.paw.shut { background-image: url(images/casper/light/paw-closed.svg); }
-.paw.open { background-image: url(images/casper/light/paw-open.svg); }
-.paw.hold { background-image: url(images/casper/light/paw-holding-cursor.svg); }
-.paw.open, .paw.hold, [data-state="reaching"] .reach .shut, [data-state="released"] .reach .shut, [data-state="grabbed"] .reach .shut { visibility: hidden; }
-[data-state="reaching"] .open, [data-state="released"] .open, [data-state="grabbed"] .hold { visibility: visible; }
-[data-state="grabbed"] .pupils, [data-state="released"] .pupils { visibility: hidden; }
-[data-state="grabbed"] .eyes, [data-state="released"] .eyes { background-image: url(images/casper/light/eyes-closed.svg); }
+.door-cat svg { width: 100%; height: 100%; overflow: visible; }
 .hero.caught { cursor: none; }
-@keyframes swish { from { transform: rotate(-6deg); } to { transform: rotate(8deg); } }
 
 /* ---------- Without scripting: an ordinary page ---------- */
 .wallpaper, .dock, .lap-cat, .toast { display: none; }
@@ -269,7 +248,7 @@ tbody .get { padding-right: 0; font-size: var(--text-sm); white-space: nowrap; }
 .lap-ic circle { fill: none; stroke: #E8A256; stroke-width: 3.2; stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%; transition: stroke-dashoffset 1s linear; }
 
 /* ---------- Lap Time ---------- */
-.js .lap-cat { display: block; position: fixed; z-index: var(--z-modal); left: 0; bottom: 4px; width: min(420px, 78vw); aspect-ratio: 320 / 190; padding: 0; border: 0; background: none; }
+.js .lap-cat { display: block; position: fixed; z-index: var(--z-modal); left: 0; bottom: 4px; width: min(420px, 78vw); aspect-ratio: 320 / 200; padding: 0; border: 0; background: none; }
 .lap-cat svg { width: 100%; height: 100%; overflow: visible; }
 .js .toast { display: block; position: fixed; z-index: var(--z-toast); left: 16px; bottom: 16px; width: max-content; max-width: 300px; padding: var(--space-sm) var(--space-md); border-radius: var(--radius-card); background: var(--color-ink); color: var(--color-paper); font-size: var(--text-sm); opacity: 0; visibility: hidden; transition: opacity var(--dur-short) var(--ease-out); }
 .js .toast.on { opacity: 1; visibility: visible; }
@@ -409,4 +388,4 @@ body:has(.drawer[open]) :is(.panel, .dock, .win, .guide, .paw-guide, .lap-cat, .
 }
 @media (max-width: 22rem) { .panel { gap: var(--space-xs); padding-inline: var(--space-sm); } .panel .wordmark { font-size: var(--text-sm); } }
 @media (max-height: 34rem) and (min-width: 48.01rem) { .js .win-body { padding: var(--space-lg); } }
-@media (prefers-reduced-motion: reduce) { .drawer[open] { animation: none; } .paw-guide svg, .touring .dock li.here .ic, .walk g { animation: none !important; } .in-desk .hero .scene { transform: none; } .door-cat .tail, .nap-cat i { animation: none; } .nap-cat b { animation: none; opacity: 0; } .nap-cat b:first-of-type { opacity: 0.6; } }
+@media (prefers-reduced-motion: reduce) { .drawer[open] { animation: none; } .paw-guide svg, .touring .dock li.here .ic, .walk g { animation: none !important; } .in-desk .hero .scene { transform: none; } .nap-cat i { animation: none; } .nap-cat b { animation: none; opacity: 0; } .nap-cat b:first-of-type { opacity: 0.6; } }

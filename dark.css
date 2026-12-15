@@ -18,13 +18,3 @@
 .on-dark { display: inline; }
 img.on-dark { display: block; }
 .ic { background-image: var(--d); }
-.tail { background-image: url(images/casper/dark/tail.svg); }
-.body { background-image: url(images/casper/dark/body.svg); }
-.skull { background-image: url(images/casper/dark/head.svg); }
-.eyes { background-image: url(images/casper/dark/eyes-open.svg); }
-.pupils { background-image: url(images/casper/dark/pupils.svg); }
-.arm { background-image: url(images/casper/dark/arm.svg); }
-.paw.shut { background-image: url(images/casper/dark/paw-closed.svg); }
-.paw.open { background-image: url(images/casper/dark/paw-open.svg); }
-.paw.hold { background-image: url(images/casper/dark/paw-holding-cursor.svg); }
-[data-state="grabbed"] .eyes, [data-state="released"] .eyes { background-image: url(images/casper/dark/eyes-closed.svg); }
