@@ -1,0 +1,12 @@
+# Read only by Cloudflare Pages (GitHub Pages serves this file as plain text and ignores it).
+# https://one-man-nine-lives.github.io/ is the address for search engines;
+# the Cloudflare copies, including the preview links for branches, stay out of search results.
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+# Pictures change rarely: let browsers keep them for a day
+/images/*
+  Cache-Control: public, max-age=86400

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://one-man-nine-lives.github.io/sitemap.xml
