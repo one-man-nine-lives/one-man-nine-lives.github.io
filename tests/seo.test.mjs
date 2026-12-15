@@ -83,3 +83,11 @@ test('IndexNow can confirm the site owns its key', async () => {
   assert.equal(keys.length, 1, 'one key file at the root');
   assert.equal((await readFile(ROOT + keys[0], 'utf8')).trim(), keys[0].slice(0, -4));
 });
+
+test('the page uses the words people search for', () => {
+  const text = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  for (const words of ['Linux', 'SDDM', 'icon theme', 'Cursor theme', 'Colour scheme', 'widget', 'Free and open source'])
+    assert.ok(text.includes(words), `"${words}" is not on the page`);
+  assert.match(html.match(/<title>([^<]*)/)[1], /theme/);
+  assert.match(meta('name', 'description'), /Linux/);
+});
