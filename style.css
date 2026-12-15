@@ -8,8 +8,6 @@
 /* Hallmark · waive 79 · the floor of the scene and Casper on his mat run to the fold · the picture is the content under the hero's text */
 /* Hallmark · dismissed 77 · the seven other sections are windows, opened from the dock */
 /* Hallmark · dismissed 29 · Plasma's own panel and dock are translucent with blur; the page shows that desktop */
-@import url("./tokens.css");
-@import url("./base.css");
 
 :root {
   color-scheme: light; --panel-h: 44px; --dock-h: 92px;

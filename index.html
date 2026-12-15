@@ -64,6 +64,8 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="dark.css" id="dark" media="(prefers-color-scheme: dark)">
 <script>
@@ -108,8 +110,8 @@
 
 <section class="hero" id="top">
   <div class="scene">
-    <img class="backdrop on-light" src="images/door-light.webp" width="2560" height="1440" alt="">
-    <img class="backdrop on-dark" src="images/door-dark.webp" width="2560" height="1440" alt="">
+    <img class="backdrop on-light" src="images/door-light.webp" srcset="images/door-light-1280.webp 1280w, images/door-light-1920.webp 1920w, images/door-light.webp 2560w" sizes="(max-width: 48rem) 102vh, max(100vw, 178vh)" width="2560" height="1440" alt="" fetchpriority="high">
+    <img class="backdrop on-dark" src="images/door-dark.webp" srcset="images/door-dark-1280.webp 1280w, images/door-dark-1920.webp 1920w, images/door-dark.webp 2560w" sizes="(max-width: 48rem) 102vh, max(100vw, 178vh)" width="2560" height="1440" alt="" fetchpriority="high">
     <div class="door-cat" data-state="waiting" aria-hidden="true">
       <i class="tail"></i><i class="body"></i>
       <span class="head"><i class="skull"></i><i class="eyes"></i><i class="pupils"></i></span>
@@ -128,8 +130,8 @@
 </section>
 
 <div class="wallpaper" aria-hidden="true">
-  <img class="on-light" src="images/room-day.webp" width="2560" height="1440" alt="">
-  <img class="on-dark" src="images/room-night.webp" width="2560" height="1440" alt="">
+  <img class="on-light" src="images/room-day.webp" srcset="images/room-day-1280.webp 1280w, images/room-day-1920.webp 1920w, images/room-day.webp 2560w" sizes="max(100vw, 178vh)" width="2560" height="1440" alt="">
+  <img class="on-dark" src="images/room-night.webp" srcset="images/room-night-1280.webp 1280w, images/room-night-1920.webp 1920w, images/room-night.webp 2560w" sizes="max(100vw, 178vh)" width="2560" height="1440" alt="">
   <div class="live"></div>
 </div>
 
@@ -404,8 +406,8 @@ tar xf one-man-nine-lives.tar.gz &amp;&amp; cd one-man-nine-lives-*/
 
 <div class="catnap" hidden>
   <div class="scene">
-    <img class="backdrop on-light" src="images/door-light.webp" width="2560" height="1440" alt="" loading="lazy">
-    <img class="backdrop on-dark" src="images/door-dark.webp" width="2560" height="1440" alt="" loading="lazy">
+    <img class="backdrop on-light" src="images/door-light.webp" srcset="images/door-light-1280.webp 1280w, images/door-light-1920.webp 1920w, images/door-light.webp 2560w" sizes="(max-width: 48rem) 102vh, max(100vw, 178vh)" width="2560" height="1440" alt="" loading="lazy">
+    <img class="backdrop on-dark" src="images/door-dark.webp" srcset="images/door-dark-1280.webp 1280w, images/door-dark-1920.webp 1920w, images/door-dark.webp 2560w" sizes="(max-width: 48rem) 102vh, max(100vw, 178vh)" width="2560" height="1440" alt="" loading="lazy">
     <div class="nap-cat" role="img" aria-label="Casper asleep on the doormat"><i class="b"></i><i class="t"></i><i class="tip"></i><i class="h"></i><b>z</b><b>z</b><b>z</b></div>
   </div>
   <p class="nap-clock"><time class="now"></time><span class="date"></span></p>
