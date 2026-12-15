@@ -70,3 +70,9 @@ test('the Cloudflare copy asks search engines to index the github.io site instea
   assert.match(h, /^https:\/\/:project\.pages\.dev\/\*\n\s+X-Robots-Tag: noindex$/m);
   assert.match(h, /^https:\/\/:version\.:project\.pages\.dev\/\*\n\s+X-Robots-Tag: noindex$/m);
 });
+
+test('the Cloudflare copy sends every visitor to the same page on github.io', async () => {
+  const r = await readFile(ROOT + '_redirects', 'utf8');
+  const rules = r.split('\n').filter((l) => l.trim() && !l.startsWith('#'));
+  assert.deepEqual(rules, [`/* ${SITE}:splat 301`]);
+});
