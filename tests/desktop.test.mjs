@@ -8,7 +8,7 @@ import { extname, join } from 'node:path';
 import { createRequire } from 'node:module';
 const puppeteer = createRequire(process.env.PUPPETEER_FROM || import.meta.url)('puppeteer-core');
 const ROOT = new URL('..', import.meta.url).pathname;
-const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.ico': 'image/x-icon' };
+const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.ico': 'image/x-icon' };
 const REPO = 'https://github.com/one-man-nine-lives/one-man-nine-lives';
 let server, browser, base;
 
@@ -98,22 +98,47 @@ test('windows drag, maximise, minimise, restore and close', async () => {
 test('Casper watches the pointer at the door', async () => {
   const p = await open();
   for (const scheme of ['light', 'dark']) {
-    await p.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: scheme }]);
-    const art = await p.$$eval('.door-cat i', (n) => n.map((i) => getComputedStyle(i).backgroundImage));
-    assert.ok(art.every((a) => a.includes(`/casper/${scheme}/`)), `${scheme}: ${art}`);
+    await p.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: scheme }]); await wait(300);
+    const art = await p.$$eval('.door-cat svg image', (n) => n.map((i) => i.getAttribute('href')).filter(Boolean));
+    assert.ok(art.length >= 6 && art.every((a) => a.startsWith(`vendor/doorstep/${scheme}/`)), `${scheme}: ${art}`);
   }
   await p.emulateMediaFeatures([]);
-  const look = () => p.$eval('.door-cat .pupils', (n) => getComputedStyle(n).transform);
+  const look = () => p.$eval('.door-cat svg', (n) => n.innerHTML);
   const r = await p.$eval('.door-cat', (n) => { const q = n.getBoundingClientRect(); return { x: q.x, y: q.y, w: q.width }; });
-  await p.mouse.move(r.x - 250, r.y + 20); await wait(500); const left = await look();
-  await p.mouse.move(r.x + r.w + 150, r.y + 20); await wait(500);
+  await p.mouse.move(r.x - 250, r.y + 20); await wait(700); const left = await look();
+  await p.mouse.move(r.x + r.w + 150, r.y + 20); await wait(700);
   assert.notEqual(left, await look()); await p.close();
+});
+
+// frames he asks for in one second
+const frames = (p) => p.evaluate(() => new Promise((done) => { const r = requestAnimationFrame; let n = 0;
+  window.requestAnimationFrame = (cb) => r((t) => { n++; cb(t); }); setTimeout(() => { window.requestAnimationFrame = r; done(n); }, 1000); }));
+
+// what changes in his drawing over two seconds, as "tag.attribute"
+const changes = (p) => p.evaluate(() => new Promise((done) => { const seen = new Set(), svg = document.querySelector('.door-cat svg');
+  const tail = svg.querySelector('g'); const o = new MutationObserver((l) => l.forEach((m) => seen.add(`${m.target === tail ? 'tail' : m.target.tagName}.${m.attributeName}`)));
+  o.observe(svg, { attributes: true, subtree: true }); setTimeout(() => { o.disconnect(); done([...seen]); }, 2000); }));
+
+test('Casper at the door: with nothing moving only his tail swishes', async () => {
+  const p = await open(); await p.mouse.move(5, 5); await wait(1500);
+  assert.deepEqual((await changes(p)).filter((c) => c !== 'tail.transform'), []);
+  await p.close();
+});
+
+test('Casper at the door: with reduced motion he rests until the pointer comes', async () => {
+  const p = await open('', { reduce: true }); await p.mouse.move(5, 5); await wait(1500);
+  assert.deepEqual(await changes(p), []);
+  assert.ok(await frames(p) <= 12, 'no animation loop while nothing moves');
+  const r = await p.$eval('.door-cat', (n) => { const q = n.getBoundingClientRect(); return { x: q.x + q.width / 2, y: q.y }; });
+  const before = await p.$eval('.door-cat svg', (n) => n.innerHTML);
+  await p.mouse.move(r.x - 300, r.y, { steps: 5 }); await wait(500); await p.mouse.move(r.x + 300, r.y, { steps: 5 }); await wait(500);
+  assert.notEqual(await p.$eval('.door-cat svg', (n) => n.innerHTML), before, 'the pointer wakes him');
+  assert.deepEqual(p.problems, []); await p.close();
 });
 
 test('Lap Time brings Casper in and a click sends him off', async () => {
   const p = await open('#why', { reduce: true });
-  await p.click('#lap'); await wait(300);
-  assert.ok(await p.$eval('.lap-cat', (n) => !n.hidden));
+  await p.click('#lap'); await p.waitForFunction(() => !document.querySelector('.lap-cat').hidden, { timeout: 3000 }); await wait(300);
   await p.click('.lap-cat'); await wait(300);
   assert.ok(await p.$eval('.lap-cat', (n) => n.hidden)); await p.close();
 });
@@ -227,11 +252,11 @@ test('every gallery picture follows the theme and has the lens', async () => {
 test('Treat Drawer: search, arrows, categories, lock and log out', async () => {
   const p = await open('#why'); const on = () => p.$eval('.apps .on', (n) => n.textContent), isOpen = () => p.$eval('.drawer', (n) => n.open);
   const seen = () => p.$$eval('.apps li', (n) => n.filter((x) => x.offsetParent).length);
-  await p.click('#drawer'); await wait(300); assert.ok(await isOpen()); assert.equal(await seen(), 21);
+  await p.click('#drawer'); await wait(300); assert.ok(await isOpen()); assert.equal(await seen(), 23);
   await p.keyboard.type('termin'); assert.equal(await on(), 'Konsole');
   await p.keyboard.press('Enter'); await wait(500); assert.ok(!(await isOpen())); assert.equal((await openWins(p)).at(-1), 'desktop'); assert.ok(await p.$('figure.on[data-tab="konsole"]'));
   await p.click('#drawer'); await p.keyboard.type('zzz'); assert.equal(await seen(), 0); assert.match(await p.$eval('.none', (n) => n.textContent), /zzz/);
-  await p.keyboard.press('Escape'); assert.ok(await isOpen()); assert.equal(await seen(), 21);
+  await p.keyboard.press('Escape'); assert.ok(await isOpen()); assert.equal(await seen(), 23);
   await p.keyboard.press('ArrowDown'); const a = await on(); await p.keyboard.press('ArrowRight'); const b = await on(); assert.notEqual(a, b);
   await p.keyboard.press('ArrowDown'); assert.notEqual(await on(), b); await p.keyboard.type('par'); assert.equal(await p.$eval('.drawer input', (n) => n.value), 'par'); assert.equal(await on(), 'Parts');
   await p.keyboard.press('Escape'); await p.click('[data-kind="web"]'); assert.equal(await seen(), 2);
@@ -267,15 +292,21 @@ test('drafts step through and the gallery switches', async () => {
   await p.close();
 });
 
-for (const [w, h] of [[320, 640], [390, 844], [768, 1024], [1010, 760], [1160, 800], [1280, 720], [1920, 1080]])
+// the top bar's items, left to right, never run into each other (the clock sits in the middle)
+const panelClear = (p) => p.$$eval('.panel > *, .panel nav a, .panel nav button', (n) => {
+  const spans = n.filter((x) => x.offsetParent && x.textContent.trim() && !x.matches('nav') && getComputedStyle(x).display !== 'grid').map((x) => { const r = x.getBoundingClientRect(); return [r.left, r.right]; }).sort((a, b) => a[0] - b[0]);
+  return spans.every((s, i) => !i || s[0] >= spans[i - 1][1]);
+});
+
+for (const [w, h] of [[320, 640], [390, 844], [768, 1024], [1010, 760], [1024, 768], [1100, 800], [1160, 800], [1280, 720], [1920, 1080]])
   test(`nothing spills at ${w}x${h}`, async () => {
     const p = await open('', { w, h, touch: w < 800 });
     const inView = (s) => p.$$eval(s, (n) => n.filter((x) => x.offsetParent).every((x) => { const r = x.getBoundingClientRect(); return r.left >= -1 && r.right <= innerWidth + 1 && r.top >= -1 && r.bottom <= innerHeight + 1; }));
     assert.ok(await inView('h1, .hero .actions a, #enter'), 'hero');
+    assert.ok(await panelClear(p), 'panel items overlap at the door');
     await enter(p);
     assert.ok(await inView('.dock button, .dock a'), 'dock');
-    const spans = await p.$$eval('.panel > *, .panel nav a', (n) => n.filter((x) => x.offsetParent && x.textContent.trim() && !x.matches('nav') && getComputedStyle(x).display !== 'grid').map((x) => { const r = x.getBoundingClientRect(); return [r.left, r.right]; }).sort((a, b) => a[0] - b[0]));
-    assert.ok(spans.every((s, i) => !i || s[0] >= spans[i - 1][1]), 'panel items overlap');
+    assert.ok(await panelClear(p), 'panel items overlap inside');
     for (const id of ['why', 'desktop', 'names', 'process', 'icons', 'casper', 'install']) {
       await p.evaluate((i) => { location.hash = i; }, id); await wait(450);
       assert.ok(await inView('.win.open'), id);
@@ -283,3 +314,26 @@ for (const [w, h] of [[320, 640], [390, 844], [768, 1024], [1010, 760], [1160, 8
     }
     assert.deepEqual(p.problems, []); await p.close();
   });
+
+test('Come in sits on the door rail beside the handle on desktop; phones keep it under the text', async () => {
+  for (const [w, h] of [[1024, 768], [1280, 800], [1440, 900], [1920, 1080], [2560, 1440], [1440, 600]]) {
+    const p = await open('', { w, h });
+    const r = await p.evaluate(() => {
+      const box = (s) => { const q = document.querySelector(s).getBoundingClientRect(); return { x: q.x, y: q.y, r: q.right, b: q.bottom }; };
+      return { enter: box('#enter'), door: box('.hero .backdrop.on-light'), cat: box('.door-cat'), h1: box('.hero h1'), lead: box('.hero .lead'), dl: box('.hero .actions .link') };
+    });
+    // the door's middle rail runs 51 to 56% down the picture; the handle's lever ends 64% across, the leaf 77%
+    const dx = (x) => r.door.x + (r.door.r - r.door.x) * x, dy = (y) => r.door.y + (r.door.b - r.door.y) * y;
+    const hit = (a, b) => a.x < b.r && b.x < a.r && a.y < b.b && b.y < a.b, cy = (r.enter.y + r.enter.b) / 2;
+    assert.ok(r.enter.x > dx(0.636) && r.enter.r < dx(0.773), `${w}x${h}: not between the handle and the door's edge`);
+    assert.ok(cy > dy(0.511) && cy < dy(0.5625), `${w}x${h}: not on the rail`);
+    assert.ok(r.enter.b - r.enter.y >= 44, `${w}x${h}: smaller than a comfortable click`);
+    assert.ok(r.enter.b < r.cat.y, `${w}x${h}: on top of Casper`);
+    for (const k of ['h1', 'lead', 'dl']) assert.ok(!hit(r.enter, r[k]), `${w}x${h}: covers ${k}`);
+    assert.ok(r.enter.x >= 0 && r.enter.r <= w && r.enter.b <= h, `${w}x${h}: off screen`);
+    await p.close();
+  }
+  const p = await open('', { w: 390, h: 844, touch: true });
+  const [a, b] = await p.$$eval('.hero .actions > a', (n) => n.map((x) => x.getBoundingClientRect().y));
+  assert.ok(Math.abs(a - b) < 20, 'phone: Come in stays beside Download the suite'); await p.close();
+});

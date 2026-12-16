@@ -302,7 +302,7 @@ const say = (t) => { const n = $(".toast"); n.textContent = t; n.classList.add("
   const isDark = () => matchMedia($("#dark").media).matches;
   const add = (tag, a, to) => { const n = document.createElementNS(NS, tag); for (const k in a) n.setAttribute(k, a[k]); to.append(n); return n; };
   const set = (n, k, v) => { if (n.getAttribute(k) !== String(v)) n.setAttribute(k, v); };
-  let cat, svg, parts, raf = 0, last = 0, near = false;
+  let cat, svg, parts, raf = 0, nap = 0, last = 0, near = false, drawn = "", same = 0;
   // Everything in body units, on the 160 x 200 canvas of body.svg
   function build(M) {
     cat = M.grabber({ inside: () => near, animate: !still.matches });
@@ -320,11 +320,20 @@ const say = (t) => { const n = $(".toast"); n.textContent = t; n.classList.add("
     };
   }
   const path = (l) => "M" + l.map((q) => `${q.x.toFixed(2)} ${q.y.toFixed(2)}`).join("L") + "Z";
-  function draw() {
-    const m = isDark() ? "dark" : "light", s = cat.scene(m === "dark"), P = parts, u = 67.2 / 80;
+  // draws only what changed since the last frame; says whether anything did
+  function render() {
+    const m = isDark() ? "dark" : "light", s = cat.scene(m === "dark");
+    const t = s.tailAngle; s.tailAngle = 0;
+    const look = m + box.offsetWidth + JSON.stringify(s); s.tailAngle = t;
+    const tail = `rotate(${t} 104.8 160)`, moved = parts.tailG.getAttribute("transform") !== tail;
+    if (moved) parts.tailG.setAttribute("transform", tail);
+    if (look === drawn) return moved;
+    drawn = look; draw(m, s); return true;
+  }
+  function draw(m, s) {
+    const P = parts, u = 67.2 / 80;
     for (const [n, f] of [[P.tail, "tail"], [P.body, "body"], [P.skull, "head"], [P.pupils, "pupils"]]) set(n, "href", `${V}${m}/${f}.svg`);
     set(P.eyes, "href", `${V}${m}/${s.eyes}`);
-    P.tailG.setAttribute("transform", `rotate(${s.tailAngle} 104.8 160)`);
     P.head.setAttribute("transform", `rotate(${s.headAngle} 80 82.08)`);
     P.pupils.setAttribute("transform", `translate(${s.pupils.x * u} ${s.pupils.y * u})`); P.pupils.style.display = s.pupilsShown ? "" : "none";
     // his catch, the size of a real pointer
@@ -343,14 +352,23 @@ const say = (t) => { const n = $(".toast"); n.textContent = t; n.classList.add("
     });
     hero.classList.toggle("caught", s.state === "grabbed");
   }
-  // runs only while the door is showing and the tab is visible
+  // runs only while the door is showing and the tab is visible, and only while he moves:
+  // once he has been still for half a second he dozes, looking ten times a second for his next move
   const showing = () => cat && !root.classList.contains("in-desk") && !document.hidden;
   function frame(now) {
     raf = 0; if (!showing()) return;
-    cat.step(Math.min(64, now - last)); last = now; draw();
-    raf = requestAnimationFrame(frame);
+    cat.step(Math.min(64, now - last)); last = now;
+    same = render() ? 0 : same + 1;
+    if (same < 30) raf = requestAnimationFrame(frame); else doze();
   }
-  const go = () => { if (showing() && !raf) { last = performance.now(); raf = requestAnimationFrame(frame); } };
+  function doze() {
+    nap = setTimeout(() => {
+      nap = 0; if (!showing()) return;
+      const now = performance.now(); cat.step(Math.min(64, now - last)); last = now;
+      if (render()) go(); else doze();
+    }, 100);
+  }
+  const go = () => { if (showing() && !raf) { clearTimeout(nap); nap = 0; same = 0; last = performance.now(); raf = requestAnimationFrame(frame); } };
   // the pointer, in body units; he only notices it inside a hover area round him (3.5 times his size)
   const onMove = (e) => {
     if (!cat || root.classList.contains("in-desk")) return;
@@ -364,7 +382,7 @@ const say = (t) => { const n = $(".toast"); n.textContent = t; n.classList.add("
   document.addEventListener("pointerleave", () => { if (near) { near = false; cat?.pointerLeft(); } });
   new MutationObserver(go).observe(root, { attributes: true, attributeFilter: ["class"] });
   document.addEventListener("visibilitychange", go);
-  import(`./${V}grabber.mjs`).then((M) => { build(M); draw(); go(); }).catch(() => {});
+  import(`./${V}grabber.mjs`).then((M) => { build(M); render(); go(); }).catch(() => {});
 }
 
 /* ---------- Lap Time: Casper walks in, does one stretch and walks off ---------- */
@@ -417,7 +435,7 @@ const lap = (() => {
     phase = "loading";
     try { await load(); } catch { phase = ""; return; }
     if (phone.matches && order.length) shut(order.at(-1), { quiet: true });
-    btn.hidden = false; W = btn.offsetWidth; from = null;
+    btn.hidden = false; W = btn.offsetWidth; from = null; btn.dispatchEvent(new Event("shown"));
     plan = P.plan(BREAK, innerWidth, W, Math.random);
     say("Lap Time: stretch with Casper, or click him to send him off.");
     phase = "in";
@@ -697,7 +715,7 @@ const tour = (() => {
 
   quit.addEventListener("click", () => end());
   for (const w of wins.values()) w.addEventListener("shown", () => { if (live) queueMicrotask(() => visit(w.id)); });
-  $("#lap").addEventListener("click", () => { if (live && !$(".lap-cat").hidden) visit("lap"); });
+  $(".lap-cat").addEventListener("shown", () => { if (live) visit("lap"); });
   drawer.box.addEventListener("shown", () => { if (live) visit("drawer"); });
   addEventListener("resize", () => { if (!live) return; card.style.setProperty("--gx", `${left()}px`); if (goal) aim(); });
   wide.addEventListener("change", () => end(false));

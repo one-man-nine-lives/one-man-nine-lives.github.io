@@ -91,3 +91,10 @@ test('the page uses the words people search for', () => {
   assert.match(html.match(/<title>([^<]*)/)[1], /theme/);
   assert.match(meta('name', 'description'), /Linux/);
 });
+
+test('the drafts tell Casper\'s story, with no tool or device details', () => {
+  const lead = html.match(/<section[^>]*id="process"[\s\S]*?<p class="lead">([\s\S]*?)<\/p>/)[1];
+  assert.match(lead, /Casper slept on four of them/);
+  assert.match(lead, /<span class="on-dark">[^<]*moonlight[^<]*<\/span>/, 'the moonlight line only at night');
+  assert.doesNotMatch(lead, /ComfyUI|laptop/);
+});
